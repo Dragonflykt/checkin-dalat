@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211112100">
+<meta name="build" content="20261211112453">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2956,7 +2956,8 @@ document.addEventListener('input',e=>{const i=e.target;if(!(i&&i.name==='a'&&i.c
 const total=()=>expenses.reduce((n,e)=>n+(+e.amount||0),0);
 const placeName=cid=>{if(!cid)return '';const c=checks[cid]||{},m=NM[cid]||{};return c.name||m.n||''};
 const payerOpts=(sel,noFund)=>{let ms=members.length?[...members]:[me.value.trim()||'Mình'];if(!noFund)ms.push('Quỹ');if(sel&&!ms.includes(sel))ms.push(sel);const d=sel||(!noFund&&fund.length&&fundIn()>fundOut()?'Quỹ':(ms.includes(me.value.trim()))?me.value.trim():ms[0]);return ms.map(m=>`<option value="${esc(m)}"${m===d?' selected':''}>${m==='Quỹ'?'💰 Quỹ chung':esc(m)}</option>`).join('')};
-const fundIn=()=>fund.reduce((n,e)=>n+(+e.amount||0),0),isRef=e=>!!e.refunded&&!(e.gift&&!fund.some(f=>(f.from||[]).includes(e.key))),ePay=e=>isRef(e)?'Quỹ':e.payer,fundOut=()=>expenses.filter(e=>ePay(e)==='Quỹ').reduce((n,e)=>n+(+e.amount||0),0);
+const fundIn=()=>fund.reduce((n,e)=>n+(+e.amount||0),0),isRef=e=>!!e.refunded&&!e.offset&&(!e.gift||!!e.forgive||fund.some(f=>(f.from||[]).includes(e.key))),
+ isAdv=e=>e.payer&&e.payer!=='Quỹ',refCash=()=>expenses.filter(e=>isAdv(e)&&isRef(e)&&!e.gift).reduce((n,e)=>n+(+e.amount||0),0),ePay=e=>isRef(e)?'Quỹ':e.payer,fundOut=()=>expenses.filter(e=>ePay(e)==='Quỹ').reduce((n,e)=>n+(+e.amount||0),0);
 const pendRef=()=>{const r={};if(!fund.length)return r;expenses.forEach(e=>{if(e.payer&&e.payer!=='Quỹ'&&!isRef(e)){const x=r[e.payer]||(r[e.payer]={a:0,n:0,keys:[]});x.a+=+e.amount||0;x.n++;x.keys.push(e.key)}});return r};
 const expRow=id=>{const es=expenses.filter(e=>e.cid===id);return `<div class="exl">${es.map(e=>e.key===editKey?editForm(e):`<div class="exi"><b>${esc(vnd(e.amount))}</b><span>${esc(e.payer||'')} trả${e.note?' · '+esc(e.note):''}</span><button data-ex="${esc(e.key)}">Sửa</button><button data-dx="${esc(e.key)}">Xoá</button></div>`).join('')}<form class="ef" data-cid="${esc(id)}"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 120 = 120k)" aria-label="Số tiền" autocomplete="off"><select name="p" aria-label="Ai trả">${payerOpts()}</select><button>+ Chi phí</button></form></div>`};
 const VIEWS=['album','money','info','sum'];
@@ -3022,9 +3023,11 @@ function renderStats(){
   $('#ringsvg').setAttribute('aria-label',`Đã đến ${visited} trên ${TOTAL} khung giờ${extra?`, thêm ${extra} điểm`:''}, ${pct}%`);
 }
 function settle(){const bal={};const add=(m,v)=>{if(!m)return;bal[m]=(bal[m]||0)+v};members.forEach(m=>add(m,0));
-  for(const e of expenses){const a=+e.amount||0;const f=(Array.isArray(e.for)&&e.for.length?e.for:members.length?members:[e.payer]);add(ePay(e),a);f.forEach(m=>add(m,-a/f.length))}
+  const F=!!fund.length;
+  for(const e of expenses){const a=+e.amount||0;const f=(Array.isArray(e.for)&&e.for.length?e.for:members.length?members:[e.payer]);add(F?'Quỹ':ePay(e),a);f.forEach(m=>add(m,-a/f.length));
+    if(F&&isAdv(e)&&isRef(e)){if(e.gift){add(e.payer,-a);f.forEach(m=>add(m,a/f.length))}else{add(e.payer,-a);add('Quỹ',a)}}}
   for(const e of fund){const a=+e.amount||0;add(e.who,a);add('Quỹ',-a)}
-  const t=[];if(fund.length){let cash=fundIn()-fundOut();for(const[m,x]of Object.entries(pendRef()).sort((a,b)=>b[1].a-a[1].a)){const v=Math.min(x.a,cash);if(v>0){t.push(['Quỹ',m,v]);cash-=v;bal['Quỹ']+=v;bal[m]-=v}}}
+  const t=[];
   const cr=[],db_=[];for(const[m,v]of Object.entries(bal)){if(v>499)cr.push([m,v]);else if(v<-499)db_.push([m,-v])}cr.sort((a,b)=>b[1]-a[1]);db_.sort((a,b)=>b[1]-a[1]);
   let i=0,j=0;while(i<db_.length&&j<cr.length){const x=Math.min(db_[i][1],cr[j][1]);t.push([db_[i][0],cr[j][0],Math.round(x/1000)*1000]);db_[i][1]-=x;cr[j][1]-=x;if(db_[i][1]<500)i++;if(cr[j][1]<500)j++}
   const mg=[];for(const x of t){const y=mg.find(z=>z[0]===x[0]&&z[1]===x[1]);if(y)y[2]+=x[2];else mg.push([...x])}
@@ -3033,23 +3036,23 @@ const FCOL=['#e2457a','#f2a24a','#5b9cf0','#9b6ad8','#e0662b','#2a9d8f','#c94f7c
 const CATS=[['Cà phê','#b08a3e',/caf[eé]|cà ?phê|coffee/i],['Khách sạn','#9b6ad8',/khách sạn|\bks\b|hotel|phòng|homestay|villa|adalia|resort/i],['Đi lại','#5b9cf0',/taxi|grab|\bxe\b|xăng|thuê|bus|\bbe\b|gửi xe|đỗ xe|vé tàu|cáp treo/i],['Ăn uống','#e2457a',/ăn|lẩu|bánh|phở|bún|miến|quán|nhậu|uống|chè|kem|nước|sữa|trà|bữa|cơm|nướng|gà|bò|ốc|hải sản/i]];
 const expCat=e=>{const s=[e.note,placeName(e.cid),(NM[e.cid]||{}).s,(checks[e.cid]||{}).slot].filter(Boolean).join(' ');const c=CATS.find(c=>c[2].test(s));return c?c[0]:'Khác'};
 const catCol=n=>(CATS.find(c=>c[0]===n)||[,'#f2a24a'])[1];
-function fundDonut(I,O,L,P=0){const g={};expenses.filter(e=>ePay(e)==='Quỹ').forEach(e=>{const n=expCat(e);g[n]=(g[n]||0)+(+e.amount||0)});
+function fundDonut(I,O,L,P=0,RC=0){const g={};expenses.forEach(e=>{const n=expCat(e);g[n]=(g[n]||0)+(+e.amount||0)});
   const items=['Ăn uống','Cà phê','Đi lại','Khách sạn','Khác'].filter(n=>g[n]).map(n=>[n,g[n]]),base=Math.max(I,O)||1,R=52,C=2*Math.PI*R;let off=0,arcs='';
   const seg=(v,col)=>{const len=C*v/base;const s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${Math.max(len-1.5,0.01)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s};
-  items.forEach(([n,v])=>{arcs+=seg(v,catCol(n))});if(P>0)arcs+=seg(P,'#f0a640');if(L>0)arcs+=seg(L,'#97c057');
+  items.forEach(([n,v])=>{arcs+=seg(v,catCol(n))});if(P>0)arcs+=seg(P,'#f0a640');if(RC>0)arcs+=seg(RC,'#b9b9b9');if(L>0)arcs+=seg(L,'#97c057');
   const pct=v=>I?Math.round(100*v/I):0;
-  const leg=items.map(([n,v])=>`<div class="lg"><i style="background:${catCol(n)}"></i><span>${esc(n)}</span><b>${esc(vnd(v))}</b><em>${pct(v)}%</em></div>`).join('')+(P?`<div class="lg"><i style="background:#f0a640"></i><span>Tạm trừ nợ ứng trước</span><b>${esc(vnd(P))}</b><em>${pct(P)}%</em></div>`:'')+(I?`<div class="lg"><i style="background:#97c057"></i><span>Còn lại</span><b>${esc(vnd(Math.max(L,0)))}</b><em>${pct(Math.max(L,0))}%</em></div>`:'');
+  const leg=items.map(([n,v])=>`<div class="lg"><i style="background:${catCol(n)}"></i><span>${esc(n)}</span><b>${esc(vnd(v))}</b><em>${pct(v)}%</em></div>`).join('')+(P?`<div class="lg"><i style="background:#f0a640"></i><span>Nợ ứng trước (giữ lại để trả)</span><b>${esc(vnd(P))}</b><em>${pct(P)}%</em></div>`:'')+(RC?`<div class="lg"><i style="background:#b9b9b9"></i><span>Đã trả lại người ứng</span><b>${esc(vnd(RC))}</b><em>${pct(RC)}%</em></div>`:'')+(I?`<div class="lg"><i style="background:#97c057"></i><span>Còn lại</span><b>${esc(vnd(Math.max(L,0)))}</b><em>${pct(Math.max(L,0))}%</em></div>`:'');
   return `<div class="fdn"><svg viewBox="0 0 140 140" role="img" aria-label="Quỹ còn ${esc(vnd(L))} trên ${esc(vnd(I))} đã đóng"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#e1ecd0" stroke-width="18"/>${arcs}
    <text x="70" y="62" text-anchor="middle" font-size="9" fill="#66735c" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif">${L<0?'Quỹ đang âm':'Còn lại'}</text>
    <text x="70" y="77" text-anchor="middle" font-size="${vnd(L).length>11?11.5:13.5}" font-weight="800" fill="${L<0?'#e2457a':'#2e602f'}" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif">${esc(vnd(L))}</text>
    <text x="70" y="90" text-anchor="middle" font-size="8.5" fill="#66735c" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif">/ ${esc(vnd(I))}</text></svg>
-   <div class="fleg">${leg||'<p class="hint">Chưa có ai đóng quỹ.</p>'}${O?`<div class="lg tot"><span>Đã chi từ quỹ</span><b>${esc(vnd(O))}</b><em>${pct(O)}%</em></div>`:''}</div></div>`}
+   <div class="fleg">${leg||'<p class="hint">Chưa có ai đóng quỹ.</p>'}${O?`<div class="lg tot"><span>Tổng đã chi</span><b>${esc(vnd(O))}</b><em>${pct(O)}%</em></div>`:''}</div></div>`}
 const FOLD={};document.addEventListener('click',e=>{const s=e.target.closest('.fold>summary');if(s){const d=s.parentElement;FOLD[d.dataset.fold]=!d.open}},true);
-function fundCard(){const PR=pendRef(),P=Object.values(PR).reduce((n,x)=>n+x.a,0),I=fundIn(),O=fundOut(),L=I-O-P,by={};fund.forEach(e=>{by[e.who]=(by[e.who]||0)+(+e.amount||0)});
+function fundCard(){const PR=pendRef(),P=Object.values(PR).reduce((n,x)=>n+x.a,0),RC=refCash(),I=fundIn(),O=total(),L=I-O-P-RC,by={};fund.forEach(e=>{by[e.who]=(by[e.who]||0)+(+e.amount||0)});
   const ms=[...new Set([...members,...Object.keys(by)])],list=[...fund].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  return `<div class="mc fundc"><h3>💰 Quỹ chung</h3>${fundDonut(I,O,L,P)}
+  return `<div class="mc fundc"><h3>💰 Quỹ chung</h3>${fundDonut(I,O,L,P,RC)}
    ${ms.length?`<div class="fppl">${ms.map(m=>`<span><b>${esc(m)}</b>${esc(vnd(by[m]||0))}</span>`).join('')}</div>`:''}
-   ${P?`<div class="frf"><h4>Nợ ứng trước (quỹ đang tạm trừ)</h4>${Object.entries(PR).map(([m,x])=>`<div class="tr"><span>💰 Quỹ nợ <b>${esc(m)}</b><br><small class="hint">${esc(m)} trả trước ${x.n} khoản</small></span><span style="text-align:right"><b>${esc(vnd(x.a))}</b><br><button class="mx" data-ro="${esc(m)}">Đã cộng vào phần đóng</button><button class="mx" data-rf="${esc(m)}">Quỹ đã trả lại</button><button class="mx" data-rg="${esc(m)}">Đài thọ → vào quỹ</button></span></div>`).join('')}<p class="hint">Quỹ chỉ gồm tiền đóng chung. Khoản ai tự trả là quỹ đang nợ người đó, nên quỹ tạm trừ trước. Nếu số tiền này đã được ghi luôn vào phần người đó đóng quỹ thì bấm "Đã cộng vào phần đóng" (hết nợ, quỹ không đổi). Trả lại bằng tiền mặt xong thì bấm "Quỹ đã trả lại" (hết nợ, quỹ vẫn trừ). Nếu người đó đài thọ, bấm "Đài thọ → vào quỹ": hết nợ và số tiền được cộng vào quỹ chung, tính là phần họ góp.</p></div>`:''}
+   ${P?`<div class="frf"><h4>Quỹ đang nợ người ứng trước</h4>${Object.entries(PR).map(([m,x])=>`<div class="tr"><span>💰 Quỹ nợ <b>${esc(m)}</b><br><small class="hint">${esc(m)} trả trước ${x.n} khoản</small></span><span style="text-align:right"><b>${esc(vnd(x.a))}</b><br><button class="mx" data-rf="${esc(m)}">Quỹ đã trả lại</button><button class="mx" data-rg="${esc(m)}">Đài thọ → vào quỹ</button></span></div>`).join('')}<p class="hint">Quỹ còn lại = đã đóng − tất cả khoản chi − nợ ứng trước, để không tiêu lố. Khoản ai tự trả thì ghi thêm số đó vào phần người ấy đóng quỹ. Trả lại tiền cho người ứng xong thì bấm "Quỹ đã trả lại" (quỹ còn lại không đổi). Người đó đài thọ thì bấm "Đài thọ → vào quỹ": hết nợ, quỹ còn lại tăng đúng số đó.</p></div>`:''}
    <details class="fold" data-fold="fund"${FOLD.fund?' open':''}><summary class="fsum">+ Nhập tiền đóng quỹ</summary><form class="mf" id="fdf"><div class="rw"><select name="w" aria-label="Ai đóng">${members.length>1?`<option value="*" selected>👥 Cả nhóm (mỗi người)</option>${payerOpts('',true).replace(' selected','')}`:payerOpts('',true)}</select><input name="a" inputmode="decimal" placeholder="Số tiền (vd 3000 = 3tr)" autocomplete="off"></div><div class="rw"><input name="n" placeholder="Ghi chú (không bắt buộc)" maxlength="60"><button class="go">+ Đóng quỹ</button></div></form>
    <p class="hint">Khi trả bằng tiền quỹ, chọn người trả là “💰 Quỹ chung”. Cuối chuyến, mục “Ai trả ai” tính luôn tiền quỹ còn dư hoặc thiếu.</p></details>
    ${list.length?`<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Các lần đóng (${list.length})</summary>${list.map(e=>`<div class="tr"><span>${esc(e.who||'')}${e.note?' · '+esc(e.note):''}<br><small class="hint">${esc(fmt(e.at))}</small></span><span style="text-align:right"><b>${esc(vnd(e.amount))}</b><br><button class="mx" data-dx="${esc(e.key)}">Xoá</button></span></div>`).join('')}</details>`:''}</div>`}
@@ -3066,7 +3069,7 @@ function renderMoney(){const T=total(),n=members.length,{bal,t}=settle();
    ${Object.keys(bal).length?`<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Chi tiết từng người</summary>${Object.entries(bal).map(([m,v])=>`<div class="tr"><span>${esc(m)} · đã trả ${esc(vnd(paid[m]||0))}</span><b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${esc(vnd(Math.abs(v)))}</b></div>`).join('')}</details>`:''}</div>
   <div class="mc"><h3>Thêm khoản chung</h3><form class="mf" id="mfa"><div class="rw"><input name="n" placeholder="Nội dung (xe khách, khách sạn, xăng…)" maxlength="80"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 350 = 350k)" autocomplete="off"></div><div class="rw"><select name="p" aria-label="Ai trả">${payerOpts()}</select></div>
    ${n?`<div class="chk" role="group" aria-label="Chia cho">${members.map(m=>`<label><input type="checkbox" name="f" value="${esc(m)}" checked>${esc(m)}</label>`).join('')}</div>`:''}<button class="go">Thêm khoản chi</button></form></div>
-  <div class="mc"><h3>Tất cả khoản chi</h3>${list.length?list.map(e=>e.key===editKey?`<div class="tr" style="display:block">${editForm(e)}</div>`:`<div class="tr"><span>${esc(e.note||placeName(e.cid)||'Khoản chi')}${e.cid&&e.note?' · '+esc(placeName(e.cid)):''}<br><small class="hint">${e.payer==='Quỹ'?'💰 Quỹ':esc(e.payer||'')} trả${fund.length&&e.payer!=='Quỹ'?(!isRef(e)?' · ứng trước':e.gift?' · đài thọ, đã vào quỹ':e.offset?' · đã cộng vào phần đóng quỹ':' · quỹ đã trả lại'):''} · chia ${Array.isArray(e.for)&&e.for.length?e.for.length:n||1} người · ${esc(fmt(e.at))}</small></span><span style="text-align:right"><b>${esc(vnd(e.amount))}</b><br><button class="mx" data-ex="${esc(e.key)}">Sửa</button><button class="mx" data-dx="${esc(e.key)}">Xoá</button></span></div>`).join(''):'<p class="hint">Chưa có khoản chi nào. Nhập ngay dưới mỗi điểm đã check-in, hoặc thêm khoản chung ở trên.</p>'}</div>`}
+  <div class="mc"><h3>Tất cả khoản chi</h3>${list.length?list.map(e=>e.key===editKey?`<div class="tr" style="display:block">${editForm(e)}</div>`:`<div class="tr"><span>${esc(e.note||placeName(e.cid)||'Khoản chi')}${e.cid&&e.note?' · '+esc(placeName(e.cid)):''}<br><small class="hint">${e.payer==='Quỹ'?'💰 Quỹ':esc(e.payer||'')} trả${fund.length&&e.payer!=='Quỹ'?(!isRef(e)?' · quỹ đang nợ':e.gift?' · đài thọ':' · quỹ đã trả lại'):''} · chia ${Array.isArray(e.for)&&e.for.length?e.for.length:n||1} người · ${esc(fmt(e.at))}</small></span><span style="text-align:right"><b>${esc(vnd(e.amount))}</b><br><button class="mx" data-ex="${esc(e.key)}">Sửa</button><button class="mx" data-dx="${esc(e.key)}">Xoá</button></span></div>`).join(''):'<p class="hint">Chưa có khoản chi nào. Nhập ngay dưới mỗi điểm đã check-in, hoặc thêm khoản chung ở trên.</p>'}</div>`}
 async function addExp(v){if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return false}try{await db.doc('expenses/e-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)).set(v);status('Đã ghi chi phí '+vnd(v.amount),'ok');return true}catch(x){status('Chưa lưu được chi phí (cần quyền chỉnh sửa).','err');return false}}
 document.addEventListener('submit',async e=>{const f=e.target;
   if(f.classList.contains('ef')){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 120k hoặc 120000.','err');return}
@@ -3115,12 +3118,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ro]'
   if(!confirm(`${vnd(x.a)} ${m} đã trả đã được ghi vào phần ${m} đóng quỹ? Quỹ sẽ hết nợ ${m}, số quỹ còn lại không đổi.`))return;b.disabled=true;
   try{for(const k of x.keys)await db.doc('expenses/'+k).update({refunded:true,offset:true,refundedAt:new Date().toISOString()});status(`Đã ghi: khoản của ${m} đã cộng vào phần đóng quỹ`,'ok')}catch(y){b.disabled=false;status('Chưa lưu được.','err')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rg]');if(!b||!db)return;const m=b.dataset.rg,x=pendRef()[m];if(!x)return;
-  if(!confirm(`${m} đài thọ ${vnd(x.a)}? Số tiền này sẽ được cộng thành phần ${m} góp vào quỹ chung, quỹ không trả lại nữa.`))return;b.disabled=true;
-  try{const at=new Date().toISOString();await db.doc('expenses/f-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)).set({kind:'fund',who:m,amount:x.a,note:'Đài thọ '+x.n+' khoản chi',at,by:me.value.trim(),from:x.keys});
-    for(const k of x.keys)await db.doc('expenses/'+k).update({refunded:true,gift:true,refundedAt:at});status(`Đã cộng ${vnd(x.a)} vào quỹ, phần của ${m}`,'ok')}catch(y){b.disabled=false;status('Chưa lưu được.','err')}});
+  if(!confirm(`${m} đài thọ ${vnd(x.a)}? Quỹ hết nợ ${m} khoản này, quỹ còn lại tăng ${vnd(x.a)}.`))return;b.disabled=true;
+  try{const at=new Date().toISOString();
+    for(const k of x.keys)await db.doc('expenses/'+k).update({refunded:true,gift:true,forgive:true,offset:false,refundedAt:at});status(`${m} đài thọ ${vnd(x.a)}, đã cộng vào quỹ`,'ok')}catch(y){b.disabled=false;status('Chưa lưu được.','err')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rf]');if(!b||!db)return;const m=b.dataset.rf,x=pendRef()[m];if(!x)return;
-  if(!confirm(`Xác nhận đã lấy tiền quỹ trả lại ${m} ${vnd(x.a)}? Quỹ sẽ bị trừ số này.`))return;b.disabled=true;
-  try{for(const k of x.keys)await db.doc('expenses/'+k).update({refunded:true,refundedAt:new Date().toISOString()});status(`Đã ghi: quỹ trả lại ${m} ${vnd(x.a)}`,'ok')}catch(y){b.disabled=false;status('Chưa lưu được.','err')}});
+  if(!confirm(`Xác nhận đã lấy tiền quỹ trả lại ${m} ${vnd(x.a)}?`))return;b.disabled=true;
+  try{for(const k of x.keys)await db.doc('expenses/'+k).update({refunded:true,offset:false,refundedAt:new Date().toISOString()});status(`Đã ghi: quỹ trả lại ${m} ${vnd(x.a)}`,'ok')}catch(y){b.disabled=false;status('Chưa lưu được.','err')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-dx]');if(!b)return;const k=b.dataset.dx;
   if(dxArm!==k){dxArm=k;b.textContent='Bấm lần nữa để xoá';setTimeout(()=>{if(dxArm===k)dxArm=null},4000);return}
   dxArm=null;try{await db.doc('expenses/'+k).delete();status(k.startsWith('f-')?'Đã xoá lần đóng quỹ':'Đã xoá khoản chi','ok')}catch(x){status('Không xoá được.','err')}});
