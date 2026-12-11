@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211122813">
+<meta name="build" content="20261211125838">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3303,11 +3303,12 @@ document.addEventListener('change',async e=>{const inp=e.target,id=inp.dataset&&
   delete busy[id];renderAll();if(ok)status(`Đã thêm ${ok} ảnh vào album`,'ok')});
 
 const lb=$('#lb');
-function openLb(id,i){lbId=id;lbI=i;lbDel=false;lb.hidden=false;showLb();$('#lbx').focus()}
+function openLb(id,i){lbId=id;lbI=i;lbDel=false;if(lb.hidden&&!(history.state&&history.state.lb))try{history.pushState({lb:1},'')}catch(x){}lb.hidden=false;showLb();$('#lbx').focus()}
 function showLb(){const ps=photos[lbId]||[];if(!ps.length){closeLb();return}lbI=(lbI+ps.length)%ps.length;const p=ps[lbI],c=checks[lbId]||{},m=NM[lbId]||{};
   $('#lbi').src=src(p);$('#lbc').innerHTML=`<b>${esc(c.name||m.n||'Điểm ngoài lịch')}</b>${lbI+1}/${ps.length}${p.who?' · '+esc(p.who):''}${p.at?' · '+esc(fmt(p.at)):''}`;
   $('#lbd').textContent='Xoá ảnh';$('#lbd').hidden=!assets;lbDel=false;$('#lbp').hidden=$('#lbn').hidden=ps.length<2}
-function closeLb(){lb.hidden=true;lbId=null}
+function closeLb(){const was=!lb.hidden;lb.hidden=true;lbId=null;if(was&&history.state&&history.state.lb)try{history.back()}catch(x){}}
+window.addEventListener('popstate',()=>{if(!lb.hidden){lb.hidden=true;lbId=null}});
 $('#lbx').addEventListener('click',closeLb);
 $('#lbp').addEventListener('click',()=>{lbI--;showLb()});$('#lbn').addEventListener('click',()=>{lbI++;showLb()});
 $('#lbd').addEventListener('click',async()=>{const p=(photos[lbId]||[])[lbI];if(!p)return;if(!lbDel){lbDel=true;$('#lbd').textContent='Bấm lần nữa để xoá';return}
