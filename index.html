@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211115449">
+<meta name="build" content="20261211120837">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3217,11 +3217,11 @@ const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const appBio=()=>{try{return !!(window.DalatApp&&DalatApp.bioOk&&DalatApp.bioOk())}catch(x){return false}};
 const appBioRun=t=>new Promise(r=>{window.__bioDone=ok=>{window.__bioDone=null;r(!!ok)};try{DalatApp.bio(t)}catch(x){r(false)}});
 async function canBio(){if(appBio())return true;try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(x){return false}}
-function admUI(){if(day!=='money'&&!isLocked()){try{localStorage.removeItem('dl-adm')}catch(x){}}const ro=isLocked();document.body.classList.toggle('ro',ro);document.body.classList.toggle('rk',ro);document.body.classList.toggle('alb',day==='album');
+function admUI(){const ro=isLocked();document.body.classList.toggle('ro',ro);document.body.classList.toggle('rk',ro);document.body.classList.toggle('alb',day==='album');
   const bar=document.getElementById('admbar');if(!bar)return;const show=LOCKD.includes(day)&&!ro;bar.hidden=!show;if(!show)return;bar.classList.toggle('on',!ro);bar.classList.toggle('lk',ro);
   const abio=appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})(),mine=abio||(()=>{try{return (ADM.creds||[]).includes(localStorage.getItem('dl-cred'))}catch(x){return false}})(),bio=mine||(!appBio()&&!!(ADM.creds||[]).length);
   bar.innerHTML=ro?`${me.value.trim()===ADMIN?`<button type="button" class="pri ico" data-adm="open" aria-label="Mở khoá" title="Mở khoá">🔒</button>`:''}`
-   :`<span>✏️ Đang mở khoá sửa (${ADMIN}).</span>${!mine?`<button type="button" data-adm="bio" hidden>Dùng vân tay máy này</button>`:''}<button type="button" data-adm="lock">Khoá lại</button>`;
+   :`<span>✏️ Đang sửa</span>${!mine?`<button type="button" data-adm="bio" hidden>Dùng vân tay máy này</button>`:''}<button type="button" data-adm="lock">Khoá lại</button>`;
   if(!ro&&!mine)canBio().then(ok=>{const b=bar.querySelector('[data-adm="bio"]');if(b&&ok)b.hidden=false})}
 function unlock(){try{localStorage.setItem('dl-adm',String(Date.now()+12*3600e3))}catch(x){}admUI();status('Đã mở khoá sửa','ok')}
 let admMode='';function admAsk(mode){admMode=mode;const o=$('#admo');$('#admp').value='';$('#admp2').value='';$('#admp2').hidden=mode!=='set';
