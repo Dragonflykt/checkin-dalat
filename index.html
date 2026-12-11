@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211133122">
+<meta name="build" content="20261211133853">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,7 +166,7 @@ main{max-width:820px;margin:auto;padding:22px max(5vw,16px) 64px}
 .note b{color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
 .note svg{width:18px;height:18px;flex:none}
 .note span:not(.ndot){flex:1 1 180px}
-.note a{color:var(--pink);font-weight:600;text-decoration:none;white-space:nowrap}
+.note a.ksl{color:light-dark(#c2185b,#ff7aa8);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:normal}.note a{color:var(--pink);font-weight:600;text-decoration:none;white-space:nowrap}
 .ndot{position:absolute;left:-24px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
 .aoonly .opt:not(.isao){display:none}.aoonly .slot:not(:has(.isao)){display:none}
 .tl{position:relative;padding-left:28px}
@@ -3011,7 +3011,7 @@ const N={d1:{'-1':[['23:22 T7 12/12','Xe Phương Trang rời Bến xe An Sươn
 d2:{'-1':[['4:50','Rời khách sạn – mặc ấm: giữ nhiệt, áo len, áo phao, khăn',1]],2:[['9:30','Về khách sạn ngủ bù đến 13:00',1]],7:[['21:00','Về khách sạn nghỉ',1]]},
 d3:{'-1':[['7:00','Thức dậy, dọn sẵn đồ',0]],2:[['11:00','Về khách sạn tắm rửa, thay đồ, dọn hành lý',1],['11:40','Trả phòng, taxi ra Bến xe Đà Lạt (1 Tô Hiến Thành) — có mặt trước 12:00, xe chạy 12:32',1]]}};
 const HSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>';
-const nt=(d,i)=>((N[d]||{})[i]||[]).map(([t,x,h])=>`<div class="note"><span class="ndot"></span>${HSVG}<span><b>${esc(t)}</b> ${esc(x)}</span>${h?`<a href="${gm(HOTEL)}" target="_blank" rel="noopener">Adalia ↗</a>`:''}</div>`).join('');
+const nt=(d,i)=>((N[d]||{})[i]||[]).map(([t,x,h])=>`<div class="note"><span class="ndot"></span>${HSVG}<span><b>${esc(t)}</b> ${h&&/khách sạn/i.test(x)?esc(x).replace(/khách sạn/i,m=>`<a class="ksl" href="${gm(HOTEL)}" target="_blank" rel="noopener">${m}</a>`):esc(x)}</span>${h&&!/khách sạn/i.test(x)?`<a href="${gm(HOTEL)}" target="_blank" rel="noopener">Adalia ↗</a>`:''}</div>`).join('');
 function renderList(){
   const al=day==='album',mo=day==='money',inf=day==='info',su=day==='sum',sp=al||mo||inf||su;$('#album').hidden=!al;$('#money').hidden=!mo;$('#info').hidden=!inf;$('#sum').hidden=!su;$('#list').hidden=sp;$('.dayhead').hidden=sp;$('.extra').hidden=sp;
   if(al){renderAlbum();return}if(mo){renderMoney();return}if(inf){renderInfo();return}if(su){renderSum();return}
