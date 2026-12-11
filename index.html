@@ -2791,8 +2791,8 @@ const D=[
 ['19:00','Chợ đêm',[['Chợ đêm & khu Hòa Bình','Nguyễn Thị Minh Khai']]]]},
 {id:'d2',tab:'Ngày 2',date:'T2 14/12',area:'Phía Đông · săn mây',slots:[
 ['5:15','Săn mây',[['Quán Hồng','đường Lộc Quý, Đa Lộc, Xuân Trường · ~50–100k/người kèm nước'],["The Diff House's",'066/3 Đất Làng, Trường Xuân · ~50–100k/người kèm nước'],['Trên Đồi Có Mây','cua Cây Mai, Xuân Trường · ~50–100k/người kèm nước']]],
+['','Ăn sáng',[['Quán dọc đường','tự tấp vào quán bất kỳ sau khi săn mây']]],
 ['7:15','Mai anh đào',[['Đồi chè Cầu Đất','Trường Thọ, Trạm Hành · miễn phí'],['Dốc Đa Quý','Xuân Thọ · miễn phí'],['Khúc cua Cây Mai','Xuân Trường · miễn phí']]],
-['9:45','Ăn sáng (gần KS)',[['Quán ăn sáng quanh KS Adalia','quanh đường Trịnh Hoài Đức · bấm để xem các quán gần']]],
 ['13:00','Ăn trưa',[['Cơm lam gà nướng Lá Tiêu Rừng','178 Hùng Vương · ~250k/set gà · gọi trước 0333 561 208'],['Túi Mơ To Garden','hẻm 31 Sào Nam · mở 10:30 · ~100–200k/người'],['Cơm niêu Thung Lũng Đèn','Dốc số 7 QL20 · mở 10:00 · ~50–100k/món']]],
 ['14:30','Cafe',[['Dốc Thị','hẻm 108 Hùng Vương · ~35–60k/ly'],['Lời Của Gió','Huỳnh Tấn Phát · ~40–70k/ly'],['Trạm Ký Ức','87 Huỳnh Tấn Phát · ~40–60k/ly']]],
 ['16:30','Hoàng hôn',[['Hidden Land','đường Lâm Văn Thạnh · mở 7:30–18:30, không vé'],['Miền Du Mục','Lâm Văn Thạnh · chưa rõ giá vé'],['Xóm Lèo','KQH Huỳnh Tấn Phát, Trại Mát · miễn phí']]],
@@ -2859,13 +2859,13 @@ const Q={
 'Miến gà Nga':'Miến gà Nga, 52 đường Nguyễn Chí Thanh, Đà Lạt',
 'Chợ Đà Lạt':'Chợ Đà Lạt, Nguyễn Thị Minh Khai',
 'Siêu thị Go!':'GO! Đà Lạt, Quảng trường Lâm Viên',
-'Quán ăn sáng quanh KS Adalia':'quán ăn sáng gần 80/11 đường Trịnh Hoài Đức, Đà Lạt',
+'Quán dọc đường':null,
 'Tường Gà':'Tường Gà, 5 đường Trần Khánh Dư, Đà Lạt'};
 const L='ABC',TOTAL=D.reduce((n,d)=>n+d.slots.length,0);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gm=q=>{if(/^https:\/\/maps\.app\.goo\.gl\//.test(q))return q;const[s,pid]=String(q).split('|');return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s)+(pid?'&query_place_id='+encodeURIComponent(pid):'')};
-const adr=(n,a)=>{const q=Q[n];if(Array.isArray(q))return `${esc(a)}<span class="chips">${q.map(([l,x])=>`<a class="chip" href="${gm(x)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</span>`;return `<a href="${gm(q||n+', '+String(a).split(' · ')[0]+', Đà Lạt')}" target="_blank" rel="noopener">${esc(a)} ↗</a>`};
+const adr=(n,a)=>{const q=Q[n];if(q===null)return esc(a);if(Array.isArray(q))return `${esc(a)}<span class="chips">${q.map(([l,x])=>`<a class="chip" href="${gm(x)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</span>`;return `<a href="${gm(q||n+', '+String(a).split(' · ')[0]+', Đà Lạt')}" target="_blank" rel="noopener">${esc(a)} ↗</a>`};
 const fmt=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})};
 const hit=(d,si)=>d.slots[si][2].some((_,oi)=>checks[`${d.id}-${si}-${oi}`]);
 const dayHits=d=>d.slots.filter((_,si)=>hit(d,si)).length;
@@ -2925,7 +2925,7 @@ const cardHead=(k,t,lab,opts)=>{const done=opts.filter(([id])=>checks[id]).map(x
 function aoBlock(){const h=AOX.some((_,i)=>checks['ao-'+i]);return `<div class="slot${h?' hit':''}"><span class="dot"></span>${cardHead('ao','+','Thêm điểm chụp áo dài (cân nhắc)',AOX.map((o,i)=>['ao-'+i,o[0]]))}${AOX.map((o,i)=>optRow('ao-'+i,o,`<span class="tag">${i+1}</span>`,'Áo dài')).join('')}</div></div></div>`}
 const HOTEL='Adalia Villa & Hotel, 80/11 Trịnh Hoài Đức, Đà Lạt';
 const N={d1:{'-1':[['23:22 T7 12/12','Xe Phương Trang rời Bến xe An Sương — có mặt trước 22:50',0],['5:30–7:22','Tới Bến xe Đà Lạt, 1 Tô Hiến Thành (xe đêm hay tới sớm) → taxi về khách sạn gửi đồ',1]],4:[['12:30','Về khách sạn nghỉ, nhận phòng, thay áo dài',1]],6:[['16:00','Về khách sạn thay lại đồ buổi sáng',1]],9:[['20:00','Về khách sạn, ngủ sớm',1]]},
-d2:{'-1':[['4:50','Rời khách sạn – mặc ấm: giữ nhiệt, áo len, áo phao, khăn',1]],1:[['9:30','Về khách sạn ngủ bù đến 13:00',1]],6:[['21:00','Về khách sạn nghỉ',1]]},
+d2:{'-1':[['4:50','Rời khách sạn – mặc ấm: giữ nhiệt, áo len, áo phao, khăn',1]],2:[['9:30','Về khách sạn ngủ bù đến 13:00',1]],7:[['21:00','Về khách sạn nghỉ',1]]},
 d3:{'-1':[['7:00','Thức dậy, dọn sẵn đồ',0]],2:[['11:00','Về khách sạn tắm rửa, thay đồ, dọn hành lý',1],['11:40','Trả phòng, taxi ra Bến xe Đà Lạt (1 Tô Hiến Thành) — có mặt trước 12:00, xe chạy 12:32',1]]}};
 const HSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>';
 const nt=(d,i)=>((N[d]||{})[i]||[]).map(([t,x,h])=>`<div class="note"><span class="ndot"></span>${HSVG}<span><b>${esc(t)}</b> ${esc(x)}</span>${h?`<a href="${gm(HOTEL)}" target="_blank" rel="noopener">Adalia ↗</a>`:''}</div>`).join('');
@@ -3077,13 +3077,13 @@ try{const io=new IntersectionObserver(([e])=>document.body.classList.toggle('com
 function jumpNow(){const n=new Date(),dd=n.getDate(),mo=n.getMonth(),y=n.getFullYear();
   let di=0,pre=false;if(y===2026&&mo===11&&dd>=13&&dd<=15)di=dd-13;else return;
   const d=D[di],mins=n.getHours()*60+n.getMinutes(),tm=t=>{const m=/(\d{1,2}):(\d{2})/.exec(t);return m?(+m[1])*60+(+m[2]):0};
-  let si=0;if(pre){si=Math.max(0,d.slots.findIndex((_,i)=>!hit(d,i)))}else d.slots.forEach((s,i)=>{if(tm(s[0])<=mins)si=i});
+  let si=0;if(pre){si=Math.max(0,d.slots.findIndex((_,i)=>!hit(d,i)))}else d.slots.forEach((s,i)=>{if(/\d:\d/.test(s[0])&&tm(s[0])<=mins)si=i});
   day=d.id;try{history.replaceState(null,'','#'+day)}catch(x){}const k=`${d.id}-${si}`;OPEN.add(k);try{localStorage.setItem('dl-open',JSON.stringify([...OPEN]))}catch(x){}
   renderAll();requestAnimationFrame(()=>{const el=document.querySelector(`[data-tg="${k}"]`);if(el){const sl=el.closest('.slot');sl.scrollIntoView({behavior:'smooth',block:'start'});sl.classList.add('flash');setTimeout(()=>sl.classList.remove('flash'),1600)}})}
 function markNow(n){n=n||new Date();document.querySelectorAll('.slot.nowon').forEach(e=>e.classList.remove('nowon'));
   if(n.getFullYear()!==2026||n.getMonth()!==11||n.getDate()<13||n.getDate()>15)return;
   const d=D[n.getDate()-13],mins=n.getHours()*60+n.getMinutes();let si=-1;
-  d.slots.forEach((s,i)=>{const m=/(\d{1,2}):(\d{2})/.exec(s[0]);const v=m?(+m[1])*60+(+m[2]):0;if(v<=mins)si=i});
+  d.slots.forEach((s,i)=>{const m=/(\d{1,2}):(\d{2})/.exec(s[0]);const v=m?(+m[1])*60+(+m[2]):0;if(m&&v<=mins)si=i});
   if(si<0)return;const el=document.querySelector(`[data-tg="${d.id}-${si}"]`);if(el)el.closest('.slot').classList.add('nowon')}
 window.__markNow=markNow;setInterval(()=>markNow(),30000);
 $('#now').addEventListener('click',jumpNow);$('#now').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpNow()}});
