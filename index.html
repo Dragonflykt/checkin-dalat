@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211125950">
+<meta name="build" content="20261211130046">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2966,7 +2966,7 @@ const me=$('#me');try{me.value=localStorage.getItem('dl-me')||''}catch(e){}
 me.addEventListener('change',()=>{try{localStorage.setItem('dl-me',me.value.trim())}catch(e){}});
 const status=(t,k)=>{$('#st').textContent=t;$('#sync').className='sync'+(k?' '+k:'')};
 
-function renderTabs(){$('#tabs').innerHTML=D.map(d=>`<button role="tab" data-d="${d.id}" aria-selected="${d.id===day}"><b>${esc(d.tab)}</b><span>${esc(d.date)} · ${dayHits(d)}/${d.slots.length}</span></button>`).join('')+`<button role="tab" data-d="album" aria-selected="${day==='album'}"><b>Album</b><span>${nPhotos()} ảnh</span></button>`+`<button role="tab" data-d="money" aria-selected="${day==='money'}"><b>Chi tiêu</b><span>${fund.length?'Còn '+esc(vnd(fundIn()-total()-Object.values(pendRef()).reduce((n,x)=>n+x.a,0)-refCash())):esc(vnd(total()))}</span></button>`+`<button role="tab" data-d="info" aria-selected="${day==='info'}"><b>Thông tin</b><span>Thời tiết · SĐT</span></button>`+`<button role="tab" data-d="sum" aria-selected="${day==='sum'}"><b>Tổng kết</b><span>Sau chuyến đi</span></button>`}
+function renderTabs(){$('#tabs').innerHTML=D.map(d=>`<button role="tab" data-d="${d.id}" aria-selected="${d.id===day}"><b>${esc(d.tab)}</b><span>${esc(d.date)} · ${dayHits(d)}/${d.slots.length}</span></button>`).join('')+`<button role="tab" data-d="album" aria-selected="${day==='album'}"><b>Album</b><span>${nPhotos()} ảnh</span></button>`+`<button role="tab" data-d="money" aria-selected="${day==='money'}"><b>Chi tiêu</b><span>${fund.length?esc(vnd(fundIn()-total()-Object.values(pendRef()).reduce((n,x)=>n+x.a,0)-refCash())):esc(vnd(total()))}</span></button>`+`<button role="tab" data-d="info" aria-selected="${day==='info'}"><b>Thông tin</b><span>Thời tiết · SĐT</span></button>`+`<button role="tab" data-d="sum" aria-selected="${day==='sum'}"><b>Tổng kết</b><span>Sau chuyến đi</span></button>`}
 const AD=new Set(['Cafe Tùng','Chùa Tàu + ya ua Quán 48','Chùa Linh Phước','Chùa Linh Sơn','Trần Hưng Đạo → Hồ Tùng Mậu → Cô Giang','Dốc Sương Nguyệt Ánh','Đường Trần Phú','Hồ Xuân Hương + Quảng trường Lâm Viên','Đồi chè Cầu Đất','Chợ Đà Lạt','Ga Đà Lạt','Dinh III Bảo Đại','Chợ Đà Lạt + cầu sang khu Hòa Bình']);
 const AOX=[['Ga Đà Lạt','1 Quang Trung · vé 50k · 7h–17h'],['Dinh III Bảo Đại','1 Triệu Việt Vương · có vé vào cổng'],['Chợ Đà Lạt + cầu sang khu Hòa Bình','Nguyễn Thị Minh Khai · miễn phí']];
 Q['Ga Đà Lạt']='Ga Đà Lạt, 1 Quang Trung, Đà Lạt';Q['Dinh III Bảo Đại']='Dinh III Bảo Đại, Triệu Việt Vương, Đà Lạt';Q['Chợ Đà Lạt + cầu sang khu Hòa Bình']=[['Chợ Đà Lạt','Chợ Đà Lạt'],['Cầu sang khu Hòa Bình','Khu Hòa Bình, Đà Lạt']];
