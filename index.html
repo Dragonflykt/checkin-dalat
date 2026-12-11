@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211145446">
+<meta name="build" content="20261211145949">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3151,12 +3151,12 @@ function showTq(ti,i){const t=tickets[ti];const qs=(t&&t.qrs)||[];if(!qs.length)
   if(tq&&tq[0]===ti&&!$('#qro').hidden&&$('#tqs')){tq=[ti,i];goTq(true);return}tq=[ti,i];
   const sl=qs.map(q=>{let svg='';try{const g=qrcode(0,'M');g.addData(String(q.data));g.make();svg=g.createSvgTag(8,2)}catch(e){svg='<p>Không tạo được mã.</p>'}
     return `<div class="tqi"><h3>Ghế ${esc(q.seat||'')}</h3><p>${esc(t.depart||'')} · ${esc(t.from||'')}</p>${svg}<p style="font-size:12px;word-break:break-all">${esc(q.data)}</p></div>`}).join('');
-  $('#qrc').innerHTML=`<div class="tqv" id="tqv"><div class="tqs" id="tqs">${sl}</div></div><div class="dots">${qs.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><p>${qs.length>1?'Vuốt ngang để đổi vé · ':''}Tăng độ sáng màn hình khi quét</p><div class="row2">${qs.length>1?'<button id="tqp">‹ Vé trước</button><button id="tqn">Vé sau ›</button>':''}<button class="pri" id="qcl">Đóng</button></div>`;
+  $('#qrc').innerHTML=`<div class="tqv" id="tqv"><div class="tqs" id="tqs">${sl}</div></div><div class="dots">${qs.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><p>${qs.length>1?'Vuốt ngang để đổi vé · ':''}${window.DalatApp&&DalatApp.bright?'Màn hình đã được tăng sáng để quét':'Tăng độ sáng màn hình khi quét'}</p><div class="row2">${qs.length>1?'<button id="tqp">‹ Vé trước</button><button id="tqn">Vé sau ›</button>':''}<button class="pri" id="qcl">Đóng</button></div>`;
   $('#qro').classList.add('white');$('#qro').hidden=false;goTq(false);wake()}
 function goTq(anim){const s=$('#tqs');if(!s||!tq)return;const n=((tickets[tq[0]]||{}).qrs||[]).length;s.style.transition=anim?'transform .32s cubic-bezier(.2,.8,.2,1)':'none';s.style.transform=`translateX(${-tq[1]*100}%)`;
   document.querySelectorAll('#qrc .dots i').forEach((d,k)=>d.classList.toggle('on',k===tq[1]));const p=$('#tqp'),x=$('#tqn');if(p)p.disabled=tq[1]===0;if(x)x.disabled=tq[1]===n-1}
-let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
-function unwake(){try{wl&&wl.release()}catch(e){}wl=null}
+let wl=null;const brite=on=>{try{window.DalatApp&&DalatApp.bright&&DalatApp.bright(!!on)}catch(e){}};async function wake(){brite(true);try{if(!wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
+function unwake(){brite(false);try{wl&&wl.release()}catch(e){}wl=null}
 let sx=null,sy=null,sdx=0,slock=0;
 $('#qro').addEventListener('touchstart',e=>{if(!tq||!$('#tqs'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;sdx=0;slock=0;$('#tqs').style.transition='none'},{passive:true});
 $('#qro').addEventListener('touchmove',e=>{if(sx===null||!tq)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(!slock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;slock=Math.abs(dx)>Math.abs(dy)?1:2}if(slock!==1)return;
