@@ -41,6 +41,7 @@ html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhe
 .ring b{display:block;font-size:30px;line-height:1;font-weight:800}.ring small{font-size:13px;opacity:.85}
 .me{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .me input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;min-height:44px;color:#fff;width:min(240px,100%);font-size:16px;backdrop-filter:blur(6px)}
+.ver{font-size:11px;opacity:.55;letter-spacing:.02em}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .who button{font:inherit;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);border-radius:999px;backdrop-filter:blur(6px)}
 .who .wm{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;min-height:48px;font-size:18px;font-weight:800;background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55)}
@@ -123,7 +124,7 @@ html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhe
     <div class="ring" aria-live="polite"><svg id="ringsvg" viewBox="0 0 120 120" role="img" aria-label="Tiến độ check-in"></svg></div>
     <div class="now" id="now" role="button" tabindex="0" aria-label="Tới khung giờ hiện tại"></div>
     </div>
-    <div class="me"><input id="me" type="hidden"><div class="who" id="who" role="group" aria-label="Thành viên nhóm"></div><span class="sync" id="sync"><i></i><span id="st">Đang kết nối sổ chung…</span></span></div>
+    <div class="me"><input id="me" type="hidden"><div class="who" id="who" role="group" aria-label="Thành viên nhóm"></div><span class="sync" id="sync"><i></i><span id="st">Đang kết nối sổ chung…</span></span><span class="ver" id="ver"></span></div>
   </div>
 </header>
 
@@ -3147,6 +3148,7 @@ window.claude.use('db').then(d=>{db=d;
   d.doc('settings/people').onSnapshot(sn=>{const v=sn.exists?sn.data():null;phones=v&&v.phones&&typeof v.phones==='object'?v.phones:{};render()},()=>{});
 }).catch(()=>{});
 render();
+try{const v=window.DalatApp&&DalatApp.version&&DalatApp.version();document.getElementById('ver').textContent=v?'· App '+v:(window.DalatApp?'':'· Bản web')}catch(e){}
 })();
 </script>
 </body>
