@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211153328">
+<meta name="build" content="20261211153802">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3356,13 +3356,15 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEW
 const strip=o=>{const {key,...v}=o;return {key,v}};
 async function uncheck(id){const c=checks[id],ps=(photos[id]||[]).map(strip),ex=expenses.filter(e=>e.cid===id).map(strip),tk='u-'+Date.now()+'-'+Math.random().toString(36).slice(2,5);
   const items=[...ps.map(x=>['p',x]),...ex.map(x=>['e',x])],parts=[[]];for(const it of items){const L=parts[parts.length-1];if(L.length&&JSON.stringify([...L,it]).length>7000)parts.push([it]);else L.push(it)}
-  const pk=n=>({photos:parts[n].filter(x=>x[0]==='p').map(x=>x[1]),exps:parts[n].filter(x=>x[0]==='e').map(x=>x[1])}),made=[];
-  try{for(let n=1;n<parts.length;n++){await db.doc('settings/'+tk+'-p'+n).set({part:tk,...pk(n)});made.push(tk+'-p'+n)}
-    await db.doc('settings/'+tk).set({kind:'uncheck',id,check:c,...pk(0),nparts:parts.length-1,at:new Date().toISOString(),who:me.value.trim()})}
-  catch(x){for(const m of made){try{await db.doc('settings/'+m).delete()}catch(y){}}throw x}
-  await db.doc('checkins/'+id).delete();delete checks[id];
-  pool([...ps.map(p=>()=>db.doc('photos/'+p.key).delete()),...ex.map(e=>()=>db.doc('expenses/'+e.key).delete())]);
-  delete photos[id];expenses=expenses.filter(e=>e.cid!==id)}
+  const pk=n=>({photos:parts[n].filter(x=>x[0]==='p').map(x=>x[1]),exps:parts[n].filter(x=>x[0]==='e').map(x=>x[1])});
+  /* hiện ngay trên màn hình là đã bỏ dấu; máy chủ cất bản lưu xong mới xoá thật */
+  const phBak=photos[id],exBak=expenses;delete checks[id];delete photos[id];expenses=expenses.filter(e=>e.cid!==id);renderAll();
+  const extra=[];for(let n=1;n<parts.length;n++)extra.push(tk+'-p'+n);
+  try{const r=await pool([...extra.map((k,j)=>()=>db.doc('settings/'+k).set({part:tk,...pk(j+1)})),()=>db.doc('settings/'+tk).set({kind:'uncheck',id,check:c,...pk(0),nparts:parts.length-1,at:new Date().toISOString(),who:me.value.trim()})]);
+    const bad=r.find(x=>x instanceof Error);if(bad)throw bad}
+  catch(x){pool([...extra,tk].map(k=>()=>db.doc('settings/'+k).delete()));checks[id]=c;if(phBak)photos[id]=phBak;expenses=exBak;throw x}
+  db.doc('checkins/'+id).delete().catch(()=>{status('Bỏ dấu chưa xong trên máy chủ, thử lại nhé.','err')});
+  pool([...ps.map(p=>()=>db.doc('photos/'+p.key).delete()),...ex.map(e=>()=>db.doc('expenses/'+e.key).delete())])}
 async function restoreU(tk,b,quiet){const u=UNDO.find(x=>x.tk===tk);if(!u||!db)return false;const cur=checks[u.id];
   if(!quiet&&!confirm('Hoàn tác, khôi phục "'+((u.check||{}).name||'điểm này')+'"'+((u.photos||[]).length?' cùng '+u.photos.length+' ảnh':'')+'?'))return false;
   let v=u.check||{};if(cur){const seen=new Set();v={...cur,notes:[...(Array.isArray(cur.notes)?cur.notes:[]),...(Array.isArray(v.notes)?v.notes:[])].filter(n=>n&&!seen.has(n.at)&&seen.add(n.at)),note:cur.note||v.note||''}}
@@ -3410,7 +3412,7 @@ async function toggle(b){
   writing[id]=1;b.disabled=true;
   try{
     if(checks[id]){await uncheck(id)}
-    else{const v={name:b.dataset.n,addr:b.dataset.a,slot:b.dataset.s,day:id.slice(0,2),at:new Date().toISOString(),who:me.value.trim(),note:''};await db.doc('checkins/'+id).set(v);checks[id]=v}
+    else{const v={name:b.dataset.n,addr:b.dataset.a,slot:b.dataset.s,day:id.slice(0,2),at:new Date().toISOString(),who:me.value.trim(),note:''};checks[id]=v;renderAll();try{await db.doc('checkins/'+id).set(v)}catch(x){delete checks[id];throw x}}
     status('Đã lưu vào sổ chung','ok');
   }catch(e){status('Lưu chưa được, thử lại nhé.','err')}
   writing[id]=0;renderAll();
