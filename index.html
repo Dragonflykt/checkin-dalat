@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211143118">
+<meta name="build" content="20261211144033">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -270,6 +270,12 @@ main{max-width:820px;margin:auto;padding:22px max(5vw,16px) 64px}
 
 <style>
 #album .pl{margin-bottom:22px}
+.undo{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.undo>summary{cursor:pointer;font-weight:700;padding:4px 0}
+.ur{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ur img,.ur .ui{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--bg);font-size:20px}
+.ut{flex:1;min-width:0}.ut b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ut small{color:var(--mute);font-size:12px}
+.ur .mx{flex:none}
 .exl{grid-column:2/-1;display:flex;flex-direction:column;gap:6px}
 .solo .exl{grid-column:1/-1}
 .exi{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
@@ -3045,11 +3051,14 @@ function renderExtra(){
   $('#xc').textContent=xs.length?xs.length+' điểm':'';setXFold(XFOLD);
   $('#xl').innerHTML=xs.map(([id,c])=>`<div class="opt done"><div class="inf">${seal(c)}<div class="nm">${esc(c.name)}</div><div class="ad">${esc(c.addr||'')}${c.addr?' · ':''}${esc(fmt(c.at))}${c.who?' · '+esc(c.who):''}</div></div><div class="xa"><button type="button" data-xe="${id}">Sửa</button><button class="ck" data-id="${id}">Xoá</button></div>${phRow(id,true)}${toolRow(id,{})}</div>`).join('');
 }
+let UNDO=[];
 function renderAlbum(){
   const ids=Object.keys(photos).filter(k=>photos[k].length).sort((a,b)=>String(photos[a][0].at).localeCompare(String(photos[b][0].at)));
   $('#album').innerHTML=ids.length?ids.map(id=>{const c=checks[id]||{},m=NM[id]||{},ps=photos[id],slot=m.s||c.slot||'',whos=[...new Set(ps.map(p=>p.who).filter(Boolean))];
     return `<div class="pl"><h3>${esc(c.name||m.n||'Điểm ngoài lịch')}</h3><div class="meta">${esc(slot)}${slot?' · ':''}${ps.length} ảnh${whos.length?' · '+esc(whos.join(', ')):''}</div><div class="grid">${ps.map((p,i)=>`<button data-cid="${esc(id)}" data-i="${i}" aria-label="Xem ảnh"><img src="${esc(src(p))}" alt="" loading="lazy"></button>`).join('')}</div></div>`}).join('')
    :'<div class="empty">Chưa có ảnh nào. Check-in một điểm rồi bấm “Chụp” để bắt đầu album.</div>';
+  if(UNDO.length)$('#album').insertAdjacentHTML('beforeend',`<details class="fold undo" data-fold="undo"${FOLD.undo?' open':''}><summary>↩ Lịch sử bỏ dấu (${UNDO.length})</summary>${UNDO.map(u=>{const c=u.check||{},ps=u.photos||[],nn=noteList(c).length,ne=(u.exps||[]).length,parts=[ps.length&&ps.length+' ảnh',nn&&nn+' ghi chú',ne&&ne+' khoản chi'].filter(Boolean);
+    return `<div class="ur">${ps.length?`<img src="${esc(src(ps[0].v))}" alt="" loading="lazy">`:'<span class="ui">📍</span>'}<span class="ut"><b>${esc(c.name||(NM[u.id]||{}).n||'Điểm')}</b><small>${esc(u.who||'')}${u.who?' bỏ dấu · ':'Bỏ dấu · '}${esc(fmt(u.at))}${parts.length?' · '+parts.join(', '):''}</small></span><button type="button" class="mx" data-uu="${esc(u.tk)}">↩ Hoàn tác</button></div>`}).join('')}</details>`);
 }
 function renderStats(){
   const visited=D.reduce((n,d)=>n+dayHits(d),0),extra=Object.keys(checks).filter(k=>k.startsWith('x-')||k.startsWith('ao-')).length;
@@ -3319,14 +3328,31 @@ $('#aof').addEventListener('click',()=>{const on=document.body.classList.toggle(
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d;try{history.replaceState(null,'','#'+day)}catch(x){}renderTabs();renderList();renderExtra()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)||D.some(d=>d.id===h)){day=h;renderTabs();renderList();renderExtra()}});
 
+const strip=o=>{const {key,...v}=o;return {key,v}};
+async function uncheck(id){const c=checks[id],ps=(photos[id]||[]).map(strip),ex=expenses.filter(e=>e.cid===id).map(strip),tk='u-'+Date.now()+'-'+Math.random().toString(36).slice(2,5);
+  const items=[...ps.map(x=>['p',x]),...ex.map(x=>['e',x])],parts=[[]];for(const it of items){const L=parts[parts.length-1];if(L.length&&JSON.stringify([...L,it]).length>7000)parts.push([it]);else L.push(it)}
+  const pk=n=>({photos:parts[n].filter(x=>x[0]==='p').map(x=>x[1]),exps:parts[n].filter(x=>x[0]==='e').map(x=>x[1])}),made=[];
+  try{for(let n=1;n<parts.length;n++){await db.doc('settings/'+tk+'-p'+n).set({part:tk,...pk(n)});made.push(tk+'-p'+n)}
+    await db.doc('settings/'+tk).set({kind:'uncheck',id,check:c,...pk(0),nparts:parts.length-1,at:new Date().toISOString(),who:me.value.trim()})}
+  catch(x){for(const m of made){try{await db.doc('settings/'+m).delete()}catch(y){}}throw x}
+  await db.doc('checkins/'+id).delete();delete checks[id];
+  for(const p of ps){try{await db.doc('photos/'+p.key).delete()}catch(x){}}for(const e of ex){try{await db.doc('expenses/'+e.key).delete()}catch(x){}}
+  delete photos[id];expenses=expenses.filter(e=>e.cid!==id)}
+async function restoreU(tk,b){const u=UNDO.find(x=>x.tk===tk);if(!u||!db)return;const cur=checks[u.id];
+  if(!confirm('Hoàn tác, khôi phục "'+((u.check||{}).name||'điểm này')+'"'+((u.photos||[]).length?' cùng '+u.photos.length+' ảnh':'')+'?'))return;if(b)b.disabled=true;
+  try{let v=u.check||{};if(cur){const seen=new Set();v={...cur,notes:[...(Array.isArray(cur.notes)?cur.notes:[]),...(Array.isArray(v.notes)?v.notes:[])].filter(n=>n&&!seen.has(n.at)&&seen.add(n.at)),note:cur.note||v.note||''}}
+    await db.doc('checkins/'+u.id).set(v);checks[u.id]=v;
+    for(const p of (u.photos||[])){try{await db.doc('photos/'+p.key).set(p.v)}catch(x){}}for(const e of (u.exps||[])){try{await db.doc('expenses/'+e.key).set(e.v)}catch(x){}}
+    for(const m of (u.partKeys||[])){try{await db.doc('settings/'+m).delete()}catch(x){}}await db.doc('settings/'+tk).delete();UNDO=UNDO.filter(x=>x.tk!==tk);status('Đã khôi phục "'+(v.name||'')+'"','ok')}catch(x){if(b)b.disabled=false;status('Chưa khôi phục được, thử lại nhé.','err')}renderAll()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-uu]');if(b)restoreU(b.dataset.uu,b)});
 async function toggle(b){
   const id=b.dataset.id;if(writing[id])return;
-  if(checks[id]&&id.startsWith('x-')&&!confirm('Xoá điểm "'+(checks[id].name||'')+'" khỏi sổ?'))return;
-  if(checks[id]&&!id.startsWith('x-')&&!confirm('Bỏ dấu check-in "'+(checks[id].name||b.dataset.n||'')+'"?'))return;
+  if(checks[id]){const c=checks[id],np=(photos[id]||[]).length,nn=noteList(c).length,ne=expenses.filter(e=>e.cid===id).length,parts=[np&&np+' ảnh',nn&&nn+' ghi chú',ne&&ne+' khoản chi'].filter(Boolean);
+    if(!confirm((id.startsWith('x-')?'Xoá điểm':'Bỏ dấu check-in')+' "'+(c.name||b.dataset.n||'')+'"?'+(parts.length?'\nSẽ xoá luôn '+parts.join(', ')+'.':'')+'\nLỡ tay thì vào Album › Lịch sử bỏ dấu để hoàn tác.'))return}
   if(!db){status('Chưa kết nối được sổ chung — tải lại trang.','err');return}
   writing[id]=1;b.disabled=true;
   try{
-    if(checks[id]){await db.doc('checkins/'+id).delete();delete checks[id];if(id.startsWith('x-'))for(const p of (photos[id]||[]).slice()){try{await db.doc('photos/'+p.key).delete();try{await assets.delete(p.asset)}catch(x){}}catch(x){}}}
+    if(checks[id]){await uncheck(id)}
     else{const v={name:b.dataset.n,addr:b.dataset.a,slot:b.dataset.s,day:id.slice(0,2),at:new Date().toISOString(),who:me.value.trim(),note:''};await db.doc('checkins/'+id).set(v);checks[id]=v}
     status('Đã lưu vào sổ chung','ok');
   }catch(e){status('Lưu chưa được, thử lại nhé.','err')}
@@ -3468,6 +3494,7 @@ const to=setTimeout(()=>status('Kết nối hơi chậm… vẫn đang thử.'),
   db.collection('contacts').onSnapshot(snap=>{contacts=snap.docs.map(d=>({...d.data(),key:d.id})).filter(c=>c&&typeof c.name==='string'&&typeof c.phone==='string').sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(typing())pend=true;else renderAll()},()=>{});
   db.collection('banks').onSnapshot(snap=>{const b={};for(const d of snap.docs){const v=d.data();if(v&&v.who&&/^\d{6}$/.test(v.bin||'')&&/^\d{6,19}$/.test(v.acct||''))b[v.who]=v}banks=b;if(typing())pend=true;else renderAll()},()=>{});
   db.doc('settings/group').onSnapshot(sn=>{const v=sn.exists?sn.data():null;members=v&&Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,20):[];if(typing())pend=true;else renderAll()},()=>{});
+  db.collection('settings').onSnapshot(snap=>{const all=snap.docs.filter(d=>/^u-/.test(d.id)).map(d=>({...d.data(),tk:d.id})),pt=all.filter(x=>x&&x.part);UNDO=all.filter(u=>u&&!u.part&&u.id&&u.check).map(u=>{const my=pt.filter(x=>x.part===u.tk);return {...u,photos:[...(u.photos||[]),...my.flatMap(x=>x.photos||[])],exps:[...(u.exps||[]),...my.flatMap(x=>x.exps||[])],partKeys:my.map(x=>x.tk)}}).sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(typing())pend=true;else renderAlbum()},()=>{});
   db.doc('settings/admin').onSnapshot(sn=>{const v=sn.exists?sn.data():null;ADM=v&&typeof v==='object'?{pin:typeof v.pin==='string'?v.pin:'',creds:Array.isArray(v.creds)?v.creds.filter(x=>typeof x==='string'):[]}:{};admUI()},()=>{});
   window.claude.use('assets').then(a=>{assets=a;if(!typing())renderAll()}).catch(()=>{});
 })();
