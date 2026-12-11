@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="20261211095155">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2714,6 +2715,12 @@ function pull(){
 }
 function loop(){clearTimeout(timer);timer=setTimeout(function(){pull().then(loop,loop)},document.hidden?60000:7000)}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){pull();loop()}});
+function newBuild(){/* có bản trang mới trên máy chủ thì trả về true */
+  var cur=(document.querySelector('meta[name=build]')||{}).content;if(!cur||cur==='dev'||location.protocol==='file:')return Promise.resolve(false);
+  return fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=/<meta name="build" content="([^"]+)"/.exec(h);return !!(m&&m[1]!==cur)}).catch(function(){return false});
+}
+function reloadPage(){var u=location.pathname+'?v='+Date.now()+location.hash;location.replace(u)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)newBuild().then(function(n){if(n)reloadPage()})});
 (function(){/* kéo xuống ở đầu trang để tải lại */
   var ind=document.createElement('div');ind.className='ptr';ind.innerHTML='<span class="ptr-i">↓</span><span class="ptr-t">Kéo để tải lại</span>';document.body.appendChild(ind);
   var y0=null,x0=0,dy=0,busy=false,T=70;
@@ -2728,8 +2735,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){pul
     dy=d*.5;set(dy);ind.classList.toggle('on',dy>=T);ind.querySelector('.ptr-t').textContent=dy>=T?'Thả để tải lại':'Kéo để tải lại'},{passive:true});
   document.addEventListener('touchend',function(){
     if(y0===null)return;y0=null;if(dy<T){if(dy>0)reset();dy=0;return}dy=0;
-    busy=true;ind.classList.add('spin');ind.querySelector('.ptr-i').textContent='↻';ind.querySelector('.ptr-t').textContent='Đang tải…';set(T);
-    Promise.all([pull(),new Promise(function(r){setTimeout(r,500)})]).then(function(){loop();ind.classList.remove('spin');ind.querySelector('.ptr-i').textContent='✓';ind.querySelector('.ptr-t').textContent=navigator.onLine===false?'Chưa có mạng':'Đã cập nhật';setTimeout(function(){busy=false;ind.querySelector('.ptr-i').textContent='↓';reset()},700)});
+    busy=true;ind.classList.remove('on');ind.classList.add('spin');ind.querySelector('.ptr-i').textContent='↻';ind.querySelector('.ptr-t').textContent='Đang tải…';set(T);
+    Promise.all([newBuild(),pull(),new Promise(function(r){setTimeout(r,500)})]).then(function(rs){if(rs[0]){ind.querySelector('.ptr-t').textContent='Có bản mới, đang mở…';reloadPage();return}loop();ind.classList.remove('spin');ind.querySelector('.ptr-i').textContent='✓';ind.querySelector('.ptr-t').textContent=navigator.onLine===false?'Chưa có mạng':'Đã cập nhật';setTimeout(function(){busy=false;ind.querySelector('.ptr-i').textContent='↓';reset()},700)});
   },{passive:true});
 })();
 function write(op,path,data){
