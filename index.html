@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211101506">
+<meta name="build" content="20261211104825">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2948,7 +2948,7 @@ const parseAmt=t=>{t=String(t||'').toLowerCase().replace(/\s/g,'');let m=1,ex=fa
 document.addEventListener('input',e=>{const i=e.target;if(!(i&&i.name==='a'&&i.closest('form')&&!i.closest('#xsf')))return;const row=i.closest('.rw')||i.parentElement;let s=row.nextElementSibling;if(!s||!s.classList.contains('amtv')){s=document.createElement('small');s.className='amtv';row.after(s)}const v=parseAmt(i.value);s.textContent=i.value.trim()?(v?'= '+vnd(v):'Chưa hiểu số tiền'):''});
 const total=()=>expenses.reduce((n,e)=>n+(+e.amount||0),0);
 const placeName=cid=>{if(!cid)return '';const c=checks[cid]||{},m=NM[cid]||{};return c.name||m.n||''};
-const payerOpts=(sel,noFund)=>{let ms=members.length?[...members]:[me.value.trim()||'Mình'];if(!noFund)ms.push('Quỹ');if(sel&&!ms.includes(sel))ms.push(sel);const d=sel||((ms.includes(me.value.trim()))?me.value.trim():ms[0]);return ms.map(m=>`<option value="${esc(m)}"${m===d?' selected':''}>${m==='Quỹ'?'💰 Quỹ chung':esc(m)}</option>`).join('')};
+const payerOpts=(sel,noFund)=>{let ms=members.length?[...members]:[me.value.trim()||'Mình'];if(!noFund)ms.push('Quỹ');if(sel&&!ms.includes(sel))ms.push(sel);const d=sel||(!noFund&&fund.length&&fundIn()>fundOut()?'Quỹ':(ms.includes(me.value.trim()))?me.value.trim():ms[0]);return ms.map(m=>`<option value="${esc(m)}"${m===d?' selected':''}>${m==='Quỹ'?'💰 Quỹ chung':esc(m)}</option>`).join('')};
 const fundIn=()=>fund.reduce((n,e)=>n+(+e.amount||0),0),fundOut=()=>expenses.filter(e=>e.payer==='Quỹ').reduce((n,e)=>n+(+e.amount||0),0);
 const expRow=id=>{const es=expenses.filter(e=>e.cid===id);return `<div class="exl">${es.map(e=>e.key===editKey?editForm(e):`<div class="exi"><b>${esc(vnd(e.amount))}</b><span>${esc(e.payer||'')} trả${e.note?' · '+esc(e.note):''}</span><button data-ex="${esc(e.key)}">Sửa</button><button data-dx="${esc(e.key)}">Xoá</button></div>`).join('')}<form class="ef" data-cid="${esc(id)}"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 120 = 120k)" aria-label="Số tiền" autocomplete="off"><select name="p" aria-label="Ai trả">${payerOpts()}</select><button>+ Chi phí</button></form></div>`};
 const VIEWS=['album','money','info','sum'];
