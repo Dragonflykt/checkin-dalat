@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211131103">
+<meta name="build" content="20261211131322">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -250,7 +250,14 @@ main{max-width:820px;margin:auto;padding:22px max(5vw,16px) 64px}
 .tb em{position:absolute;top:4px;right:5px;min-width:16px;height:16px;border-radius:8px;background:var(--pink,#d6457a);color:#fff;font:700 10px/16px inherit;font-style:normal;padding:0 4px}
 .tby{align-self:center;font-size:12px;color:var(--mute);margin-left:auto}
 .tsum{margin:0;font-size:14px;color:var(--mute);cursor:pointer;overflow-wrap:anywhere}.tsum b{color:var(--ink)}
-.tpn[hidden]{display:none}.tpn textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:70px;font:inherit;font-size:16px;resize:vertical;color:var(--ink)}
+.tpn[hidden]{display:none}
+.nl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nl li{position:relative;padding-left:16px;font-size:14px;color:var(--ink);cursor:pointer;min-width:0}
+.nl li::before{content:'';position:absolute;left:4px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--pink,#d6457a)}
+.nl li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nl li.full span{white-space:pre-wrap;overflow-wrap:anywhere}
+.nl li small{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12px;margin-top:2px}
+.ntf{display:flex;flex-direction:column;gap:8px}.ntf button{align-self:flex-start;min-height:42px;padding:0 22px;border-radius:12px;border:0;background:var(--pine,#2e602f);color:#fff;font:inherit;font-weight:700}.tpn textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:70px;font:inherit;font-size:16px;resize:vertical;color:var(--ink)}
 .tpn .exl{grid-column:auto}
 .opt.done{grid-template-columns:28px minmax(0,1fr) auto}.solo .opt.done{grid-template-columns:minmax(0,1fr) auto}
 .opt.done>.ck{grid-column:-2;grid-row:1;justify-self:end;align-self:start;min-height:36px;padding:0 4px}
@@ -2940,15 +2947,16 @@ const SV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
  IMG=SV('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>'),
  NOTE=SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
  PAY=SV('<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h3"/>');
-let openP={};
-const toolRow=(id,o)=>{const es=expenses.filter(e=>e.cid===id),sum=es.reduce((n,e)=>n+(+e.amount||0),0),op=openP[id]||'',nt=o.note!=null;
- return `<div class="tw"><div class="tools">${assets?`<label class="tb">${CAM}<small>Chụp</small><input type="file" accept="image/*" capture="environment" data-up="${esc(id)}"></label><label class="tb">${IMG}<small>+ Ảnh</small><input type="file" accept="image/*" multiple data-up="${esc(id)}"></label>`:''}${nt?`<button type="button" class="tb${op==='note'?' on':''}" data-tg="${esc(id)}" data-p="note">${NOTE}<small>Note</small>${o.note?'<i></i>':''}</button>`:''}<button type="button" class="tb${op==='pay'?' on':''}" data-tg="${esc(id)}" data-p="pay">${PAY}<small>Pay</small>${es.length?`<em>${es.length}</em>`:''}</button>${o.by?`<span class="tby">✓ ${esc(o.by)}</span>`:''}</div>
- ${nt&&op!=='note'&&o.note?`<p class="tsum" data-tg="${esc(id)}" data-p="note">📝 ${esc(o.note)}</p>`:''}${op!=='pay'&&es.length?`<p class="tsum" data-tg="${esc(id)}" data-p="pay">💳 <b>${esc(vnd(sum))}</b> · ${es.length>1?es.length+' khoản':esc(es[0].payer||'')+' trả'}</p>`:''}
- ${nt?`<div class="tpn"${op==='note'?'':' hidden'}><textarea data-note="${esc(id)}" placeholder="Ghi chú: ngon không, đông không, giá bao nhiêu…" maxlength="300">${esc(o.note||'')}</textarea></div>`:''}<div class="tpn"${op==='pay'?'':' hidden'}>${expRow(id)}</div></div>`};
+let openP={},noteOpen={};
+const noteList=c=>[...(c.note?[{t:c.note,who:c.who||'',at:'old'}]:[]),...(Array.isArray(c.notes)?c.notes:[])].filter(n=>n&&String(n.t||'').trim());
+const toolRow=(id,o)=>{const es=expenses.filter(e=>e.cid===id),sum=es.reduce((n,e)=>n+(+e.amount||0),0),op=openP[id]||'',nt=Array.isArray(o.notes),ns=o.notes||[];
+ return `<div class="tw"><div class="tools">${assets?`<label class="tb">${CAM}<small>Chụp</small><input type="file" accept="image/*" capture="environment" data-up="${esc(id)}"></label><label class="tb">${IMG}<small>+ Ảnh</small><input type="file" accept="image/*" multiple data-up="${esc(id)}"></label>`:''}${nt?`<button type="button" class="tb${op==='note'?' on':''}" data-tg="${esc(id)}" data-p="note">${NOTE}<small>Note</small>${ns.length?`<em>${ns.length}</em>`:''}</button>`:''}<button type="button" class="tb${op==='pay'?' on':''}" data-tg="${esc(id)}" data-p="pay">${PAY}<small>Pay</small>${es.length?`<em>${es.length}</em>`:''}</button>${o.by?`<span class="tby">✓ ${esc(o.by)}</span>`:''}</div>
+ ${ns.length?`<ul class="nl">${ns.map(n=>{const k=id+'|'+n.at,f=!!noteOpen[k];return `<li class="${f?'full':''}" data-nf="${esc(k)}"><span>${esc(n.t)}</span>${f?`<small>${n.who?esc(n.who):''}${n.at&&n.at!=='old'?' · '+esc(new Date(n.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})):''} <button type="button" class="mx" data-nd="${esc(k)}">Xoá</button></small>`:''}</li>`}).join('')}</ul>`:''}${op!=='pay'&&es.length?`<p class="tsum" data-tg="${esc(id)}" data-p="pay">💳 <b>${esc(vnd(sum))}</b> · ${es.length>1?es.length+' khoản':esc(es[0].payer||'')+' trả'}</p>`:''}
+ ${nt?`<div class="tpn"${op==='note'?'':' hidden'}><form class="ntf" data-cid="${esc(id)}"><textarea name="t" placeholder="Ghi chú: ngon không, đông không, giá bao nhiêu…" maxlength="300"></textarea><button class="pri">Lưu</button></form></div>`:''}<div class="tpn"${op==='pay'?'':' hidden'}>${expRow(id)}</div></div>`};
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const phRow=(id,bare)=>{const ps=photos[id]||[];return `<div class="ph">${(busy[id]&&prev[id]||[]).map(u=>`<span class="th pv"><img src="${esc(u)}" alt=""></span>`).join('')}${ps.map((p,i)=>`<button class="th" data-cid="${esc(id)}" data-i="${i}" aria-label="Xem ảnh"><img src="${esc(src(p))}" alt="" loading="lazy"></button>`).join('')}</div><div class="pha">${assets&&!bare?`<label class="pb">${CAM}Chụp<input type="file" accept="image/*" capture="environment" data-up="${esc(id)}"></label><label class="pb">+ Thư viện<input type="file" accept="image/*" multiple data-up="${esc(id)}"></label>`:''}${busy[id]?`<span class="busy">${esc(busy[id])}</span>`:''}</div>`};
 const nPhotos=()=>Object.values(photos).reduce((n,a)=>n+a.length,0);
-const typing=()=>{const a=document.activeElement;return !!(a&&((a.dataset&&a.dataset.note)||(a.closest&&a.closest('.ef,.mf,.eef'))||a.id==='post'))};
+const typing=()=>{const a=document.activeElement;return !!(a&&((a.dataset&&a.dataset.note)||(a.closest&&a.closest('.ef,.mf,.eef,.ntf'))||a.id==='post'))};
 let prev={};
 const SEALED=new Map();let SEEN=[];try{SEEN=JSON.parse(localStorage.getItem('dl-sealed')||'[]')}catch(e){}
 function seal(c){const now=Date.now();if(c.at&&!SEALED.has(c.at)){const isNew=!SEEN.includes(c.at)&&now-new Date(c.at).getTime()<20000;SEALED.set(c.at,isNew?now:0);if(isNew){SEEN=[...SEEN,c.at].slice(-60);try{localStorage.setItem('dl-sealed',JSON.stringify(SEEN))}catch(e){}}}const s0=SEALED.get(c.at)||0,el=now-s0,fr=s0&&el<400;const d=new Date(c.at),ok=!isNaN(d),p=n=>String(n).padStart(2,'0');const tm=ok?`${p(d.getHours())}:${p(d.getMinutes())}`:'',dt=ok?`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`:'';
@@ -2992,7 +3000,7 @@ const AD=new Set(['Cafe Tùng','Chùa Tàu + ya ua Quán 48','Chùa Linh Phướ
 const AOX=[['Ga Đà Lạt','1 Quang Trung · vé 50k · 7h–17h'],['Dinh III Bảo Đại','1 Triệu Việt Vương · có vé vào cổng'],['Chợ Đà Lạt + cầu sang khu Hòa Bình','Nguyễn Thị Minh Khai · miễn phí']];
 Q['Ga Đà Lạt']='Ga Đà Lạt, 1 Quang Trung, Đà Lạt';Q['Dinh III Bảo Đại']='Dinh III Bảo Đại, Triệu Việt Vương, Đà Lạt';Q['Chợ Đà Lạt + cầu sang khu Hòa Bình']=[['Chợ Đà Lạt','Chợ Đà Lạt'],['Cầu sang khu Hòa Bình','Khu Hòa Bình, Đà Lạt']];
 function optRow(id,o,tag,sname){const c=checks[id];
-    return `<div class="opt${c?' done':''}${AD.has(o[0])?' isao':''}">${tag}<div class="inf">${c?seal(c):''}<div class="nm">${esc(o[0])}${AD.has(o[0])?'<span class="ao">Áo dài</span>':''}</div><div class="ad">${adr(o[0],o[1])}</div></div>${c?`<button class="ck" data-id="${id}">Bỏ dấu</button>`:assets?`<label class="ck">${CAM}Check-in<input type="file" accept="image/*" capture="environment" multiple data-ci="${id}" data-n="${esc(o[0])}" data-a="${esc(o[1])}" data-s="${esc(sname)}" aria-label="Chụp ảnh để check-in ${esc(o[0])}"></label>`:`<button class="ck nope" type="button">${CAM}Check-in</button>`}${c?phRow(id,true)+toolRow(id,{note:c.note||'',by:c.who||''}):photos[id]||busy[id]?phRow(id):''}</div>`;}
+    return `<div class="opt${c?' done':''}${AD.has(o[0])?' isao':''}">${tag}<div class="inf">${c?seal(c):''}<div class="nm">${esc(o[0])}${AD.has(o[0])?'<span class="ao">Áo dài</span>':''}</div><div class="ad">${adr(o[0],o[1])}</div></div>${c?`<button class="ck" data-id="${id}">Bỏ dấu</button>`:assets?`<label class="ck">${CAM}Check-in<input type="file" accept="image/*" capture="environment" multiple data-ci="${id}" data-n="${esc(o[0])}" data-a="${esc(o[1])}" data-s="${esc(sname)}" aria-label="Chụp ảnh để check-in ${esc(o[0])}"></label>`:`<button class="ck nope" type="button">${CAM}Check-in</button>`}${c?phRow(id,true)+toolRow(id,{notes:noteList(c),by:c.who||''}):photos[id]||busy[id]?phRow(id):''}</div>`;}
 let OPEN=new Set();try{OPEN=new Set(JSON.parse(localStorage.getItem('dl-open')||'[]'))}catch(e){}
 const cardHead=(k,t,lab,opts)=>{const done=opts.filter(([id])=>checks[id]).map(x=>x[1]);const np=opts.reduce((n,[id])=>n+((photos[id]||[]).length),0);const o=OPEN.has(k);
   const sum=done.length?`Đã đến: ${esc(done.join(', '))}${np?` · ${np} ảnh`:''}`:opts.length>1?`${opts.length} lựa chọn · A: ${esc(opts[0][1])}`:esc(opts[0][1]);
@@ -3338,7 +3346,12 @@ document.addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')
 
 const timers={};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;const id=b.dataset.tg,p=b.dataset.p;openP[id]=openP[id]===p?'':p;if(openP[id]!=='pay'&&editKey)editKey=null;renderAll();
-  if(openP[id]){const pn=[...document.querySelectorAll('[data-tg="'+CSS.escape(id)+'"][data-p="'+p+'"]')].map(x=>x.closest('.tw')).find(Boolean);const f=pn&&pn.querySelector(p==='note'?'textarea[data-note]':'.ef input[name=a]');if(f)setTimeout(()=>f.focus(),30)}});
+  if(openP[id]){const pn=[...document.querySelectorAll('[data-tg="'+CSS.escape(id)+'"][data-p="'+p+'"]')].map(x=>x.closest('.tw')).find(Boolean);const f=pn&&pn.querySelector(p==='note'?'.ntf textarea':'.ef input[name=a]');if(f)setTimeout(()=>f.focus(),30)}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('.ntf');if(!f)return;e.preventDefault();const id=f.dataset.cid,v=f.t.value.trim();if(!v||!db||!checks[id])return;const b=f.querySelector('button');b.disabled=true;
+  try{const c=checks[id];await db.doc('checkins/'+id).update({notes:[...(Array.isArray(c.notes)?c.notes:[]),{t:v,who:me.value.trim(),at:new Date().toISOString()}]});f.t.value='';openP[id]='';document.activeElement&&document.activeElement.blur();status('Đã lưu ghi chú','ok');renderAll()}catch(x){b.disabled=false;status('Chưa lưu được ghi chú.','err')}});
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-nd]');if(d){e.stopPropagation();const [id,at]=d.dataset.nd.split('|');const c=checks[id];if(!c||!db||!confirm('Xoá ghi chú này?'))return;
+    try{await db.doc('checkins/'+id).update(at==='old'?{note:''}:{notes:(c.notes||[]).filter(n=>n.at!==at)})}catch(x){status('Chưa xoá được.','err')}return}
+  const li=e.target.closest('[data-nf]');if(!li)return;const k=li.dataset.nf;noteOpen[k]=!noteOpen[k];li.classList.toggle('full',noteOpen[k]);renderAll()});
 document.addEventListener('input',e=>{const id=e.target.dataset.note;if(!id||!checks[id])return;clearTimeout(timers[id]);const val=e.target.value;timers[id]=setTimeout(async()=>{try{await db.doc('checkins/'+id).update({note:val});checks[id]={...checks[id],note:val};status('Đã lưu ghi chú','ok')}catch(x){status('Ghi chú chưa lưu được.','err')}},700)});
 
 $('#xf').addEventListener('submit',async e=>{e.preventDefault();if(!db){status('Chưa kết nối được sổ chung.','err');return}
