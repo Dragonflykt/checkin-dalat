@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211154741">
+<meta name="build" content="20261211172020">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,6 +25,14 @@ h1{font-weight:700}.t{font-weight:700}.ink{letter-spacing:.03em}
 html body :is(.hero h1,.dayhead h2,.k,.extra h2,#album h3){font-family:"Dancing Script",cursive;letter-spacing:0;font-weight:700}
 html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhead h2{font-size:30px}html body .k{font-size:22px;line-height:1.1}html body .extra h2{font-size:26px}html body #album h3{font-size:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.pill{position:fixed;inset:0;z-index:9999;background:rgba(20,40,20,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:pilf .25s ease-out}
+.pbx{background:#fff;border-radius:24px;padding:26px 22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pilp .35s cubic-bezier(.3,1.5,.5,1)}
+.pic{font-size:46px;line-height:1;width:84px;height:84px;margin:0 auto 12px;border-radius:50%;background:#fde7ef;display:flex;align-items:center;justify-content:center;animation:pilw 1.4s ease-in-out infinite}
+.pbx h3{margin:0 0 8px;font-size:20px;color:#2e602f}.pbx .pt{margin:0 0 18px;color:#555;font-size:15px;line-height:1.45}
+.pbx button{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-weight:700;padding:14px;cursor:pointer}
+.pb1{background:#2e602f;color:#fff;font-size:17px;margin-bottom:8px}.pb2{background:none;color:#e2457a;font-size:15px}
+@keyframes pilf{from{opacity:0}}@keyframes pilp{from{transform:scale(.8);opacity:0}}@keyframes pilw{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 </style>
 </head>
 <body>
@@ -3057,9 +3065,9 @@ const cardHead=(k,t,lab,opts)=>{const done=opts.filter(([id])=>checks[id]).map(x
   return `<div class="card${o?' open':''}"><button type="button" class="ch" data-tg="${esc(k)}" aria-expanded="${o}"><span class="t">${t}</span><span class="hd"><span class="k">${lab}</span><span class="sm${done.length?' ok':''}">${sum}</span></span><span class="chev" aria-hidden="true"></span></button><div class="cb">`};
 function aoBlock(){const h=AOX.some((_,i)=>checks['ao-'+i]);return `<div class="slot${h?' hit':''}"><span class="dot"></span>${cardHead('ao','+','Thêm điểm chụp áo dài (cân nhắc)',AOX.map((o,i)=>['ao-'+i,o[0]]))}${AOX.map((o,i)=>optRow('ao-'+i,o,`<span class="tag">${i+1}</span>`,'Áo dài')).join('')}</div></div></div>`}
 const HOTEL='Adalia Villa & Hotel, 80/11 Trịnh Hoài Đức, Đà Lạt';
-const N={d1:{'-1':[['23:22 T7 12/12','Xe Phương Trang rời Bến xe An Sương — có mặt trước 22:50',0],['5:30–7:22','Tới Bến xe Đà Lạt, 1 Tô Hiến Thành (xe đêm hay tới sớm) → taxi về khách sạn gửi đồ',1]],4:[['12:30','Về khách sạn nghỉ, nhận phòng, thay áo dài (đem theo đồ để thay)',1]],6:[['16:00','Về khách sạn thay đồ',1]],9:[['20:00','Về khách sạn, ngủ sớm',1]]},
+const N={d1:{'-1':[['22:22 T7 12/12','💊 Uống thuốc say xe — trước giờ xe chạy 1 tiếng',0],['23:22 T7 12/12','Xe Phương Trang rời Bến xe An Sương — có mặt trước 22:50',0],['5:30–7:22','Tới Bến xe Đà Lạt, 1 Tô Hiến Thành (xe đêm hay tới sớm) → taxi về khách sạn gửi đồ',1]],4:[['12:30','Về khách sạn nghỉ, nhận phòng, thay áo dài (đem theo đồ để thay)',1]],6:[['16:00','Về khách sạn thay đồ',1]],9:[['20:00','Về khách sạn, ngủ sớm',1]]},
 d2:{'-1':[['4:50','Rời khách sạn – mặc ấm: giữ nhiệt, áo len, áo phao, khăn',1]],2:[['9:30','Về khách sạn ngủ bù đến 13:00',1]],7:[['21:00','Về khách sạn nghỉ',1]]},
-d3:{'-1':[['7:00','Thức dậy, dọn sẵn đồ',0]],2:[['11:00','Về khách sạn tắm rửa, thay đồ, dọn hành lý',1],['11:40','Trả phòng, taxi ra Bến xe Đà Lạt (1 Tô Hiến Thành) — có mặt trước 12:00, xe chạy 12:32',1]]}};
+d3:{'-1':[['7:00','Thức dậy, dọn sẵn đồ',0]],2:[['11:00','Về khách sạn tắm rửa, thay đồ, dọn hành lý',1],['11:32','💊 Uống thuốc say xe — trước giờ xe chạy 1 tiếng',0],['11:40','Trả phòng, taxi ra Bến xe Đà Lạt (1 Tô Hiến Thành) — có mặt trước 12:00, xe chạy 12:32',1]]}};
 const HSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>';
 const nt=(d,i)=>((N[d]||{})[i]||[]).map(([t,x,h])=>`<div class="note"><span class="ndot"></span>${HSVG}<span><b>${esc(t)}</b> ${h&&/khách sạn/i.test(x)?esc(x).replace(/khách sạn/i,m=>`<a class="ksl" href="${gm(HOTEL)}" target="_blank" rel="noopener">${m}</a>`):esc(x)}</span>${h&&!/khách sạn/i.test(x)?`<a href="${gm(HOTEL)}" target="_blank" rel="noopener">Adalia ↗</a>`:''}</div>`).join('');
 function renderList(){
@@ -3257,10 +3265,10 @@ function renderNow(){{const n0=new Date();const on=n0.getFullYear()===2026&&n0.g
   $('#now').innerHTML=liveOk()?(()=>{const [ds,ik]=WMO(LIVE.c),hs=liveHrs();return `<div class="nr"><div><div class="ck2">${p(n.getHours())}:${p(n.getMinutes())}</div><div class="dd">${DN[n.getDay()]}, ${p(n.getDate())}/${p(n.getMonth()+1)}</div></div><div class="lv2">${wico(ik)}<div><b>${Math.round(LIVE.t)}°</b><small>${esc(ds)}</small></div></div></div>${hs.length?`<div class="h3">${hs.map(x=>`<span><small>${hh(x.t)}</small>${wico(WMO(x.c)[1])}<b>${Math.round(x.v)}°</b>${x.p>=20?`<i>${x.p}%</i>`:''}</span>`).join('')}</div>`:''}`})():`<div class="ck2">${p(n.getHours())}:${p(n.getMinutes())}</div><div class="dd">${DN[n.getDay()]}, ${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()}</div>${w?`<div class="wx2">${/mưa/i.test(w[2])?ICO.rain:ICO.cloud}<div><b>${esc(w[1])}</b><div>${esc(wl)} · ${esc(w[2])}</div></div></div>`:''}`}
 let TIPS=[],ti=0;
 function tipsFor(n){const h=n.getHours(),d=n.getDate(),m=n.getMonth(),L=[];
-  if(m===11&&d<=12){L.push('Có mặt Bến xe An Sương trước 22:50 tối T7','Tối T7 đường ra bến hay đông, đi sớm nhé','Sạc đầy pin dự phòng trước khi lên xe','Mang CCCD và bằng lái để thuê xe máy','Hẹn xe máy giao ở bến Đà Lạt 5:30–7:30','Gọi khách sạn hỏi gửi đồ sớm lúc 6–7h sáng','CN 13/12 có thể mưa nhẹ, mang áo mưa mỏng','Sáng 14/12 chỉ ~14°, nhớ giữ nhiệt + áo phao','Mang áo dài cho buổi chiều Ngày 1')}
+  if(m===11&&d<=12){L.push('22:22 uống thuốc say xe, trước xe chạy 1 tiếng','Có mặt Bến xe An Sương trước 22:50 tối T7','Tối T7 đường ra bến hay đông, đi sớm nhé','Sạc đầy pin dự phòng trước khi lên xe','Mang CCCD và bằng lái để thuê xe máy','Hẹn xe máy giao ở bến Đà Lạt 5:30–7:30','Gọi khách sạn hỏi gửi đồ sớm lúc 6–7h sáng','CN 13/12 có thể mưa nhẹ, mang áo mưa mỏng','Sáng 14/12 chỉ ~14°, nhớ giữ nhiệt + áo phao','Mang áo dài cho buổi chiều Ngày 1')}
   else if(m===11&&d===13){L.push('Lẩu bò Ba Toa: đến 16:45 để có chỗ','Áo dài 14:30–16:00, rồi về KS thay đồ','Lên chùa ăn mặc kín đáo, nói nhỏ','Chợ đêm rất đông, giữ kỹ điện thoại, ví','Có thể mưa nhẹ, để áo mưa trong cốp xe','Ngủ sớm: mai 4:50 rời khách sạn săn mây')}
   else if(m===11&&d===14){if(h<10)L.push('Mặc ấm: sáng sớm chỉ ~14°','Đường Cầu Đất có sương: chạy chậm, bật đèn');L.push('Hoàng hôn ~17:23, Hidden Land đóng cửa 18:30','Gọi hỏi Làng Vũ Thị trước: 093 839 58 04','Ngủ bù 9:30–13:00 để tối còn sức đi chơi')}
-  else if(m===11&&d===15){L.push('Xe về chạy 12:32 ở Bến xe Đà Lạt, có mặt trước 12:00','11:00 về khách sạn tắm rửa, 11:40 trả phòng ra bến','Tránh đồ sống, cay, nhiều dầu trước khi lên xe','Mua quà tiện đường lúc đi chơi, không cần đi riêng','Nhớ trả xe máy và chụp ảnh xe lúc trả')}
+  else if(m===11&&d===15){L.push('11:32 uống thuốc say xe, trước xe chạy 1 tiếng','Xe về chạy 12:32 ở Bến xe Đà Lạt, có mặt trước 12:00','11:00 về khách sạn tắm rửa, 11:40 trả phòng ra bến','Tránh đồ sống, cay, nhiều dầu trước khi lên xe','Mua quà tiện đường lúc đi chơi, không cần đi riêng','Nhớ trả xe máy và chụp ảnh xe lúc trả')}
   L.push('Ghi chi phí ngay khi trả tiền để chia cho dễ');return L}
 function showTip(){const el=document.getElementById('tip');if(!el||!TIPS.length)return;ti%=TIPS.length;const go=()=>{el.className='tip reset';el.textContent=TIPS[ti];if(ti===0)el.classList.add('first');void el.offsetWidth;el.classList.remove('reset');el.classList.add('on');ti++};if(el.classList.contains('on')){el.classList.add('out');setTimeout(go,300)}else go()}
 try{const io=new IntersectionObserver(([e])=>document.body.classList.toggle('compact',!e.isIntersecting),{rootMargin:'-40px 0px 0px 0px'});io.observe(document.querySelector('.hero h1'))}catch(e){}
@@ -3277,7 +3285,13 @@ function markNow(n){n=n||new Date();document.querySelectorAll('.slot.nowon').for
   if(si<0)return;const el=document.querySelector(`[data-tg="${d.id}-${si}"]`);if(el)el.closest('.slot').classList.add('nowon')}
 window.__markNow=markNow;setInterval(()=>markNow(),30000);
 $('#now').addEventListener('click',jumpNow);$('#now').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpNow()}});
-renderNow();showTip();setInterval(()=>{renderNow();showTip()},5000);
+const PILL=[['go',new Date(2026,11,12,23,22),'23:22'],['back',new Date(2026,11,15,12,32),'12:32']];
+function pillCheck(){const n=Date.now();let b=null;for(const [k,dep,hm] of PILL){const s=dep-36e5;if(n>=s&&n<+dep){let st={};try{st=JSON.parse(localStorage.getItem('dl-pill-'+k)||'{}')}catch(e){}if(st.done||(st.snz&&n<st.snz))continue;b=[k,dep,hm]}}
+  let ov=document.getElementById('pill');if(!b){if(ov)ov.remove();return}const left=Math.max(1,Math.ceil((b[1]-n)/6e4));
+  if(!ov){ov=document.createElement('div');ov.id='pill';ov.className='pill';ov.setAttribute('role','alertdialog');ov.innerHTML=`<div class="pbx"><div class="pic">💊</div><h3>Tới giờ uống thuốc say xe</h3><p class="pt"></p><button class="pb1" data-pl="done">Đã uống ✓</button><button class="pb2" data-pl="snz">Nhắc lại sau 10 phút</button></div>`;document.body.appendChild(ov);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+    ov.addEventListener('click',e=>{const a=e.target.closest('[data-pl]');if(!a)return;const k=ov.dataset.k;let st={};try{st=JSON.parse(localStorage.getItem('dl-pill-'+k)||'{}')}catch(x){}if(a.dataset.pl==='done')st.done=Date.now();else st.snz=Date.now()+10*6e4;try{localStorage.setItem('dl-pill-'+k,JSON.stringify(st))}catch(x){}ov.remove()})}
+  ov.dataset.k=b[0];ov.querySelector('.pt').textContent=`Xe chạy lúc ${b[2]} — còn ${left} phút. Uống trước ít nhất 30 phút mới kịp ngấm.`}
+renderNow();showTip();pillCheck();setInterval(()=>{renderNow();showTip();pillCheck()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pillCheck()});
 getWx();setInterval(getWx,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!LIVE||Date.now()-LIVE.at>5*60e3))getWx()});
 const WX=[['CN 13/12','15–23°','Mưa nhẹ, khả năng mưa cao'],['T2 14/12','14–22°','Mây nhiều, có thể mưa nhẹ'],['T3 15/12','14–24°','Mưa nhẹ hoặc mây rải rác']];
 const PH=[['Hidden Land','0921 297 299','Hoàng hôn Ngày 2'],['Miền Du Mục','0886 843 460','Plan B hoàng hôn'],['Làng Vũ Thị','093 839 58 04','Gọi hỏi trước khi đi tối Ngày 2'],['Công an','113','Khẩn cấp'],['Cứu hỏa','114','Khẩn cấp'],['Cấp cứu','115','Khẩn cấp']];
