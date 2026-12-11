@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211113518">
+<meta name="build" content="20261211113858">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2958,7 +2958,7 @@ const placeName=cid=>{if(!cid)return '';const c=checks[cid]||{},m=NM[cid]||{};re
 const payerOpts=(sel,noFund)=>{let ms=members.length?[...members]:[me.value.trim()||'Mình'];if(!noFund)ms.push('Quỹ');if(sel&&!ms.includes(sel))ms.push(sel);const d=sel||(!noFund&&fund.length&&fundIn()>fundOut()?'Quỹ':(ms.includes(me.value.trim()))?me.value.trim():ms[0]);return ms.map(m=>`<option value="${esc(m)}"${m===d?' selected':''}>${m==='Quỹ'?'💰 Quỹ chung':esc(m)}</option>`).join('')};
 const fundIn=()=>fund.reduce((n,e)=>n+(+e.amount||0),0),isRef=e=>!!e.refunded&&!e.offset&&(!e.gift||!!e.forgive||fund.some(f=>(f.from||[]).includes(e.key))),
  isAdv=e=>e.payer&&e.payer!=='Quỹ',refCash=()=>expenses.filter(e=>isAdv(e)&&isRef(e)&&!e.gift).reduce((n,e)=>n+(+e.amount||0),0),ePay=e=>isRef(e)?'Quỹ':e.payer,fundOut=()=>expenses.filter(e=>ePay(e)==='Quỹ').reduce((n,e)=>n+(+e.amount||0),0);
-const pendRef=()=>{const r={};if(!fund.length)return r;expenses.forEach(e=>{if(e.payer&&e.payer!=='Quỹ'&&!isRef(e)){const x=r[e.payer]||(r[e.payer]={a:0,n:0,keys:[]});x.a+=+e.amount||0;x.n++;x.keys.push(e.key)}});return r};
+const pendRef=()=>{const r={};if(!fund.length)return r;expenses.forEach(e=>{if(e.payer&&e.payer!=='Quỹ'&&!isRef(e)){const x=r[e.payer]||(r[e.payer]={a:0,n:0,keys:[],items:[]});x.a+=+e.amount||0;x.n++;x.keys.push(e.key);x.items.push([e.note||placeName(e.cid)||'Khoản chi',+e.amount||0])}});return r};
 const expRow=id=>{const es=expenses.filter(e=>e.cid===id);return `<div class="exl">${es.map(e=>e.key===editKey?editForm(e):`<div class="exi"><b>${esc(vnd(e.amount))}</b><span>${esc(e.payer||'')} trả${e.note?' · '+esc(e.note):''}</span><button data-ex="${esc(e.key)}">Sửa</button><button data-dx="${esc(e.key)}">Xoá</button></div>`).join('')}<form class="ef" data-cid="${esc(id)}"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 120 = 120k)" aria-label="Số tiền" autocomplete="off"><select name="p" aria-label="Ai trả">${payerOpts()}</select><button>+ Chi phí</button></form></div>`};
 const VIEWS=['album','money','info','sum'];
 try{const h=location.hash.slice(1);if(VIEWS.includes(h)||D.some(d=>d.id===h))day=h}catch(e){}
@@ -3052,7 +3052,7 @@ function fundCard(){const PR=pendRef(),P=Object.values(PR).reduce((n,x)=>n+x.a,0
   const ms=[...new Set([...members,...Object.keys(by)])],list=[...fund].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   return `<div class="mc fundc"><h3>💰 Quỹ chung</h3>${fundDonut(I,O,L,P,RC)}
    ${ms.length?`<div class="fppl">${ms.map(m=>`<span><b>${esc(m)}</b>${esc(vnd(by[m]||0))}</span>`).join('')}</div>`:''}
-   ${P?`<div class="frf"><h4>Quỹ đang nợ người ứng trước</h4>${Object.entries(PR).map(([m,x])=>`<div class="tr"><span>💰 Quỹ nợ <b>${esc(m)}</b><br><small class="hint">${esc(m)} trả trước ${x.n} khoản</small></span><span style="text-align:right"><b>${esc(vnd(x.a))}</b><br><button class="mx" data-rf="${esc(m)}">Quỹ đã trả lại</button><button class="mx" data-rg="${esc(m)}">Đài thọ → vào quỹ</button></span></div>`).join('')}<p class="hint">Quỹ đã trừ sẵn các khoản nợ này.</p></div>`:''}
+   ${P?`<div class="frf"><h4>Quỹ đang nợ người ứng trước</h4>${Object.entries(PR).map(([m,x])=>`<div class="tr"><span>💰 Quỹ nợ <b>${esc(m)}</b><br><small class="hint">${esc(m)} trả trước: ${x.items.map(([n,a])=>esc(n)+(x.n>1?' '+esc(vnd(a)):'')).join(', ')}</small></span><span style="text-align:right"><b>${esc(vnd(x.a))}</b><br><button class="mx" data-rf="${esc(m)}">Quỹ đã trả lại</button><button class="mx" data-rg="${esc(m)}">Đài thọ → vào quỹ</button></span></div>`).join('')}</div>`:''}
    <details class="fold" data-fold="fund"${FOLD.fund?' open':''}><summary class="fsum">+ Nhập tiền đóng quỹ</summary><form class="mf" id="fdf"><div class="rw"><select name="w" aria-label="Ai đóng">${members.length>1?`<option value="*" selected>👥 Cả nhóm (mỗi người)</option>${payerOpts('',true).replace(' selected','')}`:payerOpts('',true)}</select><input name="a" inputmode="decimal" placeholder="Số tiền (vd 3000 = 3tr)" autocomplete="off"></div><div class="rw"><input name="n" placeholder="Ghi chú (không bắt buộc)" maxlength="60"><button class="go">+ Đóng quỹ</button></div></form>
    <p class="hint">Khi trả bằng tiền quỹ, chọn người trả là “💰 Quỹ chung”. Cuối chuyến, mục “Ai trả ai” tính luôn tiền quỹ còn dư hoặc thiếu.</p></details>
    ${list.length?`<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Các lần đóng (${list.length})</summary>${list.map(e=>`<div class="tr"><span>${esc(e.who||'')}${e.note?' · '+esc(e.note):''}<br><small class="hint">${esc(fmt(e.at))}</small></span><span style="text-align:right"><b>${esc(vnd(e.amount))}</b><br><button class="mx" data-dx="${esc(e.key)}">Xoá</button></span></div>`).join('')}</details>`:''}</div>`}
@@ -3217,7 +3217,7 @@ const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const appBio=()=>{try{return !!(window.DalatApp&&DalatApp.bioOk&&DalatApp.bioOk())}catch(x){return false}};
 const appBioRun=t=>new Promise(r=>{window.__bioDone=ok=>{window.__bioDone=null;r(!!ok)};try{DalatApp.bio(t)}catch(x){r(false)}});
 async function canBio(){if(appBio())return true;try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(x){return false}}
-function admUI(){const ro=isLocked();document.body.classList.toggle('ro',ro);document.body.classList.toggle('alb',day==='album');
+function admUI(){const ro=isLocked();document.body.classList.toggle('ro',ro&&me.value.trim()!==ADMIN);document.body.classList.toggle('rk',ro);document.body.classList.toggle('alb',day==='album');
   const bar=document.getElementById('admbar');if(!bar)return;const show=LOCKD.includes(day)&&(!ro||me.value.trim()===ADMIN);bar.hidden=!show;if(!show)return;bar.classList.toggle('on',!ro);
   const abio=appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})(),mine=abio||(()=>{try{return (ADM.creds||[]).includes(localStorage.getItem('dl-cred'))}catch(x){return false}})(),bio=mine||(!appBio()&&!!(ADM.creds||[]).length);
   bar.innerHTML=ro?`<span>👀 Chế độ xem: chỉ ${ADMIN} được sửa mục này.</span>${me.value.trim()===ADMIN?`<button type="button" class="pri" data-adm="open">${bio?'🔒 Mở khoá (vân tay)':'🔒 Mở khoá'}</button>`:''}`
@@ -3238,13 +3238,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-adm]
   if(a==='bio'&&appBio()){if(await appBioRun('Bật mở khoá bằng vân tay')){try{localStorage.setItem('dl-bioapp','1')}catch(x){}admUI();status('Đã bật vân tay trên máy này','ok')}return}
   if(a==='bio'){try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Check-in Đà Lạt'},user:{id:rnd(16),name:ADMIN.toLowerCase(),displayName:ADMIN},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
       const id=b64(c.rawId);const creds=[...new Set([...(ADM.creds||[]),id])];await db.doc('settings/admin').set({...ADM,creds});ADM={...ADM,creds};try{localStorage.setItem('dl-cred',id)}catch(x){}admUI();status('Đã bật mở khoá bằng vân tay trên máy này','ok')}catch(x){status('Máy hoặc app này chưa hỗ trợ vân tay, dùng mã PIN nhé.','err')}return}
-  if(a==='open'){if(me.value.trim()!==ADMIN)return;if(!ADM.pin){if(me.value.trim()!==ADMIN){status(`${ADMIN} chưa cài khoá. Chỉ ${ADMIN} mở được.`,'err');return}admAsk('set');return}
+  if(a==='open'){admOpen();return}
+  if(false){if(me.value.trim()!==ADMIN)return;if(!ADM.pin){if(me.value.trim()!==ADMIN){status(`${ADMIN} chưa cài khoá. Chỉ ${ADMIN} mở được.`,'err');return}admAsk('set');return}
     if(appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})()){if(await appBioRun('Mở khoá chế độ sửa')){unlock();return}admAsk('pin');return}
     if((ADM.creds||[]).length&&await canBio()){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:ADM.creds.map(id=>({type:'public-key',id:unb64(id)})),userVerification:'required',timeout:60000}});unlock();return}catch(x){}}
     admAsk('pin')}});
+async function admOpen(){if(me.value.trim()!==ADMIN||!isLocked())return;if(!ADM.pin){admAsk('set');return}
+  if(appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})()){if(await appBioRun('Mở khoá chế độ sửa')){unlock();return}admAsk('pin');return}
+  if((ADM.creds||[]).length&&!appBio()&&await canBio()){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:ADM.creds.map(id=>({type:'public-key',id:unb64(id)})),userVerification:'required',timeout:60000}});unlock();return}catch(x){}}
+  admAsk('pin')}
 const admBlock=e=>{if(!isLocked())return;const t=e.target;if(!t||!t.closest)return;
   const inLock=t.closest('#money,#info')||(day==='album'&&t.closest('#lbd'));if(!inLock)return;
-  if(e.type==='submit'||t.closest('[data-dx],[data-ex],[data-ro],[data-rf],[data-rg],[data-bx],[data-cx],#lbd,form button,form input,form select,.fold>summary')){if(t.closest('[data-fold="mem"]>summary')&&e.type==='click')return;e.preventDefault();e.stopImmediatePropagation();status(`Chỉ ${ADMIN} được sửa. Bấm "Mở khoá" ở trên.`,'err')}};
+  if(e.type==='submit'||t.closest('[data-dx],[data-ex],[data-ro],[data-rf],[data-rg],[data-bx],[data-cx],#lbd,form button,form input,form select,.fold>summary')){if(t.closest('[data-fold="mem"]>summary')&&e.type==='click')return;e.preventDefault();e.stopImmediatePropagation();if(me.value.trim()===ADMIN){if(t.matches('input,select')&&e.type==='click')t.blur();admOpen()}else status(`Chỉ ${ADMIN} được sửa.`,'err')}};
 document.addEventListener('click',admBlock,true);document.addEventListener('submit',admBlock,true);
 window.addEventListener('hashchange',()=>setTimeout(admUI,0));document.addEventListener('click',e=>{if(e.target.closest('#tabs button,[role=tab]'))setTimeout(admUI,0)});
 
