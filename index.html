@@ -173,6 +173,13 @@ main{max-width:820px;margin:auto;padding:22px max(5vw,16px) 64px}
 .sm{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif}
 .sm.ok{color:var(--pink);font-weight:600}
 .chev{width:10px;height:10px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+.slot.nowon .card{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 0 22px 2px rgba(226,69,122,.42),var(--sh);animation:nowGlow 2.6s ease-in-out infinite}
+.slot.nowon .hd::before{content:"● Đang diễn ra";font:700 11px/1.2 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;letter-spacing:.04em;color:var(--pink);text-transform:uppercase;margin-bottom:2px;animation:nowBlink 1.6s ease-in-out infinite}
+.slot.nowon .dot{background:var(--pink)!important;border-color:var(--pink)!important;box-shadow:0 0 0 5px rgba(226,69,122,.25);animation:nowDot 1.6s ease-out infinite}
+@keyframes nowGlow{0%,100%{box-shadow:0 0 0 2px var(--pink),0 0 14px 0 rgba(226,69,122,.32),var(--sh)}50%{box-shadow:0 0 0 2px var(--pink),0 0 28px 6px rgba(226,69,122,.55),var(--sh)}}
+@keyframes nowBlink{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes nowDot{0%{box-shadow:0 0 0 0 rgba(226,69,122,.55)}100%{box-shadow:0 0 0 12px rgba(226,69,122,0)}}
+@media (prefers-reduced-motion:reduce){.slot.nowon .card,.slot.nowon .hd::before,.slot.nowon .dot{animation:none}}
 .slot.flash .card{box-shadow:0 0 0 3px var(--pink),var(--sh);transition:box-shadow .3s}
 .card.open .chev{transform:rotate(-135deg)}
 .cb{display:none}.card.open .cb,.aoonly .cb{display:block}
@@ -2984,6 +2991,12 @@ function jumpNow(){const n=new Date(),dd=n.getDate(),mo=n.getMonth(),y=n.getFull
   let si=0;if(pre){si=Math.max(0,d.slots.findIndex((_,i)=>!hit(d,i)))}else d.slots.forEach((s,i)=>{if(tm(s[0])<=mins)si=i});
   day=d.id;try{history.replaceState(null,'','#'+day)}catch(x){}const k=`${d.id}-${si}`;OPEN.add(k);try{localStorage.setItem('dl-open',JSON.stringify([...OPEN]))}catch(x){}
   renderAll();requestAnimationFrame(()=>{const el=document.querySelector(`[data-tg="${k}"]`);if(el){const sl=el.closest('.slot');sl.scrollIntoView({behavior:'smooth',block:'start'});sl.classList.add('flash');setTimeout(()=>sl.classList.remove('flash'),1600)}})}
+function markNow(n){n=n||new Date();document.querySelectorAll('.slot.nowon').forEach(e=>e.classList.remove('nowon'));
+  if(n.getFullYear()!==2026||n.getMonth()!==11||n.getDate()<13||n.getDate()>15)return;
+  const d=D[n.getDate()-13],mins=n.getHours()*60+n.getMinutes();let si=-1;
+  d.slots.forEach((s,i)=>{const m=/(\d{1,2}):(\d{2})/.exec(s[0]);const v=m?(+m[1])*60+(+m[2]):0;if(v<=mins)si=i});
+  if(si<0)return;const el=document.querySelector(`[data-tg="${d.id}-${si}"]`);if(el)el.closest('.slot').classList.add('nowon')}
+window.__markNow=markNow;setInterval(()=>markNow(),30000);
 $('#now').addEventListener('click',jumpNow);$('#now').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpNow()}});
 renderNow();showTip();setInterval(()=>{renderNow();showTip()},5000);
 const WX=[['CN 13/12','15–23°','Mưa nhẹ, khả năng mưa cao'],['T2 14/12','14–22°','Mây nhiều, có thể mưa nhẹ'],['T3 15/12','14–24°','Mưa nhẹ hoặc mây rải rác']];
@@ -3011,7 +3024,7 @@ function renderSum(){const vis=D.map(d=>({d,items:d.slots.flatMap((s,si)=>s[2].m
 document.addEventListener('click',async e=>{const tc=e.target.closest('[data-tcp]');if(tc){try{await navigator.clipboard.writeText(tc.dataset.tcp);tc.textContent='Đã chép'}catch(x){tc.textContent=tc.dataset.tcp}return}
   if(e.target.id==='cpp'){try{await navigator.clipboard.writeText($('#post').value);e.target.textContent='Đã chép'}catch(x){$('#post').select();e.target.textContent='Nhấn giữ để chép'}return}
   const cx=e.target.closest('[data-cx]');if(cx){const k=cx.dataset.cx;if(dxArm!=='c:'+k){dxArm='c:'+k;cx.textContent='Bấm lần nữa để xoá';return}dxArm=null;try{await db.doc('contacts/'+k).delete()}catch(x){status('Không xoá được.','err')}}});
-function renderAll(){renderTabs();renderList();renderExtra();renderStats()}
+function renderAll(){renderTabs();renderList();renderExtra();renderStats();markNow()}
 
 document.addEventListener('click',e=>{const h=e.target.closest('[data-tg]');if(!h)return;const k=h.dataset.tg;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);try{localStorage.setItem('dl-open',JSON.stringify([...OPEN]))}catch(x){}
   const c=h.closest('.card');c.classList.toggle('open',OPEN.has(k));h.setAttribute('aria-expanded',OPEN.has(k))});
