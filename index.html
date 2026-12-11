@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211121859">
+<meta name="build" content="20261211122813">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3253,7 +3253,7 @@ async function admOpen(){if(me.value.trim()!==ADMIN||!isLocked())return;if(!ADM.
   admAsk('pin')}
 const admBlock=e=>{if(!isLocked())return;const t=e.target;if(!t||!t.closest)return;
   const inLock=t.closest('#money,#info')||(day==='album'&&t.closest('#lbd'));if(!inLock)return;
-  if(e.type==='submit'||t.closest('[data-dx],[data-ex],[data-ro],[data-rf],[data-rg],[data-ru],[data-bx],[data-cx],#lbd,form button,form input,form select,.fold>summary')){if(t.closest('[data-fold="mem"]>summary')&&e.type==='click')return;e.preventDefault();e.stopImmediatePropagation();if(me.value.trim()===ADMIN){if(t.matches('input,select')&&e.type==='click')t.blur();admOpen()}else status(`Chỉ ${ADMIN} được sửa.`,'err')}};
+  if(e.type==='submit'||t.closest('[data-dx],[data-ex],[data-ro],[data-rf],[data-rg],[data-ru],[data-bx],[data-cx],#lbd,form button,form input,form select')){e.preventDefault();e.stopImmediatePropagation();if(me.value.trim()===ADMIN){if(t.matches('input,select')&&e.type==='click')t.blur();admOpen()}else status(`Chỉ ${ADMIN} được sửa.`,'err')}};
 document.addEventListener('click',admBlock,true);document.addEventListener('submit',admBlock,true);
 window.addEventListener('hashchange',()=>setTimeout(admUI,0));
 let tapN=0,tapT=0;document.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;if(b.dataset.d!=='money'){tapN=0;return}
