@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211112453">
+<meta name="build" content="20261211112954">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3052,7 +3052,7 @@ function fundCard(){const PR=pendRef(),P=Object.values(PR).reduce((n,x)=>n+x.a,0
   const ms=[...new Set([...members,...Object.keys(by)])],list=[...fund].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   return `<div class="mc fundc"><h3>💰 Quỹ chung</h3>${fundDonut(I,O,L,P,RC)}
    ${ms.length?`<div class="fppl">${ms.map(m=>`<span><b>${esc(m)}</b>${esc(vnd(by[m]||0))}</span>`).join('')}</div>`:''}
-   ${P?`<div class="frf"><h4>Quỹ đang nợ người ứng trước</h4>${Object.entries(PR).map(([m,x])=>`<div class="tr"><span>💰 Quỹ nợ <b>${esc(m)}</b><br><small class="hint">${esc(m)} trả trước ${x.n} khoản</small></span><span style="text-align:right"><b>${esc(vnd(x.a))}</b><br><button class="mx" data-rf="${esc(m)}">Quỹ đã trả lại</button><button class="mx" data-rg="${esc(m)}">Đài thọ → vào quỹ</button></span></div>`).join('')}<p class="hint">Quỹ còn lại = đã đóng − tất cả khoản chi − nợ ứng trước, để không tiêu lố. Khoản ai tự trả thì ghi thêm số đó vào phần người ấy đóng quỹ. Trả lại tiền cho người ứng xong thì bấm "Quỹ đã trả lại" (quỹ còn lại không đổi). Người đó đài thọ thì bấm "Đài thọ → vào quỹ": hết nợ, quỹ còn lại tăng đúng số đó.</p></div>`:''}
+   ${P?`<div class="frf"><h4>Quỹ đang nợ người ứng trước</h4>${Object.entries(PR).map(([m,x])=>`<div class="tr"><span>💰 Quỹ nợ <b>${esc(m)}</b><br><small class="hint">${esc(m)} trả trước ${x.n} khoản</small></span><span style="text-align:right"><b>${esc(vnd(x.a))}</b><br><button class="mx" data-rf="${esc(m)}">Quỹ đã trả lại</button><button class="mx" data-rg="${esc(m)}">Đài thọ → vào quỹ</button></span></div>`).join('')}<p class="hint">Quỹ đã trừ sẵn các khoản nợ này.</p></div>`:''}
    <details class="fold" data-fold="fund"${FOLD.fund?' open':''}><summary class="fsum">+ Nhập tiền đóng quỹ</summary><form class="mf" id="fdf"><div class="rw"><select name="w" aria-label="Ai đóng">${members.length>1?`<option value="*" selected>👥 Cả nhóm (mỗi người)</option>${payerOpts('',true).replace(' selected','')}`:payerOpts('',true)}</select><input name="a" inputmode="decimal" placeholder="Số tiền (vd 3000 = 3tr)" autocomplete="off"></div><div class="rw"><input name="n" placeholder="Ghi chú (không bắt buộc)" maxlength="60"><button class="go">+ Đóng quỹ</button></div></form>
    <p class="hint">Khi trả bằng tiền quỹ, chọn người trả là “💰 Quỹ chung”. Cuối chuyến, mục “Ai trả ai” tính luôn tiền quỹ còn dư hoặc thiếu.</p></details>
    ${list.length?`<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Các lần đóng (${list.length})</summary>${list.map(e=>`<div class="tr"><span>${esc(e.who||'')}${e.note?' · '+esc(e.note):''}<br><small class="hint">${esc(fmt(e.at))}</small></span><span style="text-align:right"><b>${esc(vnd(e.amount))}</b><br><button class="mx" data-dx="${esc(e.key)}">Xoá</button></span></div>`).join('')}</details>`:''}</div>`}
@@ -3214,10 +3214,12 @@ const isLocked=()=>!admOn();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function sha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('dl-adm:'+s));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
-async function canBio(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(x){return false}}
+const appBio=()=>{try{return !!(window.DalatApp&&DalatApp.bioOk&&DalatApp.bioOk())}catch(x){return false}};
+const appBioRun=t=>new Promise(r=>{window.__bioDone=ok=>{window.__bioDone=null;r(!!ok)};try{DalatApp.bio(t)}catch(x){r(false)}});
+async function canBio(){if(appBio())return true;try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(x){return false}}
 function admUI(){const ro=isLocked();document.body.classList.toggle('ro',ro);document.body.classList.toggle('alb',day==='album');
   const bar=document.getElementById('admbar');if(!bar)return;const show=LOCKD.includes(day);bar.hidden=!show;if(!show)return;bar.classList.toggle('on',!ro);
-  const bio=!!(ADM.creds||[]).length,mine=(()=>{try{return (ADM.creds||[]).includes(localStorage.getItem('dl-cred'))}catch(x){return false}})();
+  const abio=appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})(),mine=abio||(()=>{try{return (ADM.creds||[]).includes(localStorage.getItem('dl-cred'))}catch(x){return false}})(),bio=mine||(!appBio()&&!!(ADM.creds||[]).length);
   bar.innerHTML=ro?`<span>👀 Chế độ xem: chỉ ${ADMIN} được sửa mục này.</span><button type="button" class="pri" data-adm="open">${bio?'🔒 Mở khoá (vân tay)':'🔒 '+ADMIN+' mở khoá'}</button>`
    :`<span>✏️ Đang mở khoá sửa (${ADMIN}).</span>${!mine?`<button type="button" data-adm="bio" hidden>Dùng vân tay máy này</button>`:''}<button type="button" data-adm="lock">Khoá lại</button>`;
   if(!ro&&!mine)canBio().then(ok=>{const b=bar.querySelector('[data-adm="bio"]');if(b&&ok)b.hidden=false})}
@@ -3232,9 +3234,11 @@ $('#admf').addEventListener('submit',async e=>{e.preventDefault();const p=$('#ad
   if(ADM.pin&&await sha(p)===ADM.pin){$('#admo').hidden=true;unlock()}else status('Sai mã PIN.','err')});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm;
   if(a==='lock'){try{localStorage.removeItem('dl-adm')}catch(x){}admUI();status('Đã khoá lại','ok');return}
+  if(a==='bio'&&appBio()){if(await appBioRun('Bật mở khoá bằng vân tay')){try{localStorage.setItem('dl-bioapp','1')}catch(x){}admUI();status('Đã bật vân tay trên máy này','ok')}return}
   if(a==='bio'){try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Check-in Đà Lạt'},user:{id:rnd(16),name:ADMIN.toLowerCase(),displayName:ADMIN},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
       const id=b64(c.rawId);const creds=[...new Set([...(ADM.creds||[]),id])];await db.doc('settings/admin').set({...ADM,creds});ADM={...ADM,creds};try{localStorage.setItem('dl-cred',id)}catch(x){}admUI();status('Đã bật mở khoá bằng vân tay trên máy này','ok')}catch(x){status('Máy hoặc app này chưa hỗ trợ vân tay, dùng mã PIN nhé.','err')}return}
   if(a==='open'){if(!ADM.pin){if(me.value.trim()!==ADMIN){status(`${ADMIN} chưa cài khoá. Chỉ ${ADMIN} mở được.`,'err');return}admAsk('set');return}
+    if(appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})()){if(await appBioRun('Mở khoá chế độ sửa')){unlock();return}admAsk('pin');return}
     if((ADM.creds||[]).length&&await canBio()){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:ADM.creds.map(id=>({type:'public-key',id:unb64(id)})),userVerification:'required',timeout:60000}});unlock();return}catch(x){}}
     admAsk('pin')}});
 const admBlock=e=>{if(!isLocked())return;const t=e.target;if(!t||!t.closest)return;
