@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211113858">
+<meta name="build" content="20261211114647">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3217,7 +3217,7 @@ const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const appBio=()=>{try{return !!(window.DalatApp&&DalatApp.bioOk&&DalatApp.bioOk())}catch(x){return false}};
 const appBioRun=t=>new Promise(r=>{window.__bioDone=ok=>{window.__bioDone=null;r(!!ok)};try{DalatApp.bio(t)}catch(x){r(false)}});
 async function canBio(){if(appBio())return true;try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(x){return false}}
-function admUI(){const ro=isLocked();document.body.classList.toggle('ro',ro&&me.value.trim()!==ADMIN);document.body.classList.toggle('rk',ro);document.body.classList.toggle('alb',day==='album');
+function admUI(){const ro=isLocked();document.body.classList.toggle('ro',ro);document.body.classList.toggle('rk',ro);document.body.classList.toggle('alb',day==='album');
   const bar=document.getElementById('admbar');if(!bar)return;const show=LOCKD.includes(day)&&(!ro||me.value.trim()===ADMIN);bar.hidden=!show;if(!show)return;bar.classList.toggle('on',!ro);
   const abio=appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})(),mine=abio||(()=>{try{return (ADM.creds||[]).includes(localStorage.getItem('dl-cred'))}catch(x){return false}})(),bio=mine||(!appBio()&&!!(ADM.creds||[]).length);
   bar.innerHTML=ro?`<span>👀 Chế độ xem: chỉ ${ADMIN} được sửa mục này.</span>${me.value.trim()===ADMIN?`<button type="button" class="pri" data-adm="open">${bio?'🔒 Mở khoá (vân tay)':'🔒 Mở khoá'}</button>`:''}`
