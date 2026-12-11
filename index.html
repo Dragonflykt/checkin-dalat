@@ -41,7 +41,31 @@ html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhe
 .ring b{display:block;font-size:30px;line-height:1;font-weight:800}.ring small{font-size:13px;opacity:.85}
 .me{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .me input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;min-height:44px;color:#fff;width:min(240px,100%);font-size:16px;backdrop-filter:blur(6px)}
-.me input::placeholder{color:rgba(255,255,255,.65)}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who button{font:inherit;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);border-radius:999px;backdrop-filter:blur(6px)}
+.who .wm{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;min-height:48px;font-size:18px;font-weight:800;background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55)}
+.who .wm i,.wsheet .av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pink);color:#fff;font-style:normal;font-weight:800;font-size:16px}
+.who .wm small{font-size:12px;font-weight:600;opacity:.8}
+.who .wo{padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;opacity:.92}
+.who .wq{padding:10px 16px;min-height:44px;font-size:15px;font-weight:700;background:var(--pink);border-color:var(--pink)}
+.wov{position:fixed;inset:0;z-index:9000;background:rgba(10,25,18,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media(min-width:600px){.wov{align-items:center}}
+.wsheet{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;width:min(380px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.wsheet h2{margin:0 0 4px;font-size:22px}.wsheet p{margin:0 0 16px;color:var(--mute);font-size:14px}
+.wsheet .pick{display:grid;gap:10px}
+.wsheet .pick button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer;text-align:left}
+.wsheet .pick button[aria-pressed=true]{border-color:var(--pink);background:var(--pinkbg)}
+.wsheet .wh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.wsheet .wh .av{width:48px;height:48px;font-size:20px}
+.wsheet .wh b{font-size:22px;display:block}.wsheet .wh small{color:var(--mute);font-size:15px}
+.wsheet .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.wsheet .acts a,.wsheet .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.wsheet .call{background:var(--pine);color:#fff}.wsheet .zalo{background:#0068ff;color:#fff}
+.wsheet .btn{width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+.wsheet .btn.pri{background:var(--pink);color:#fff;border-color:var(--pink)}
+.wsheet label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+.wsheet input{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;font:inherit;font-size:17px}
+.wsheet .x{float:right;border:0;background:none;color:var(--mute);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+.wsheet .no{padding:12px 14px;border-radius:12px;background:var(--bg);color:var(--mute);font-size:14px}
 .sync{display:inline-flex;gap:8px;align-items:center;font-size:13px;opacity:.9}
 .sync i{width:8px;height:8px;border-radius:50%;background:#f5c04a;box-shadow:0 0 0 4px rgba(245,192,74,.2)}
 .sync.ok i{background:#7be0a6;box-shadow:0 0 0 4px rgba(123,224,166,.2)}
@@ -99,7 +123,7 @@ html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhe
     <div class="ring" aria-live="polite"><svg id="ringsvg" viewBox="0 0 120 120" role="img" aria-label="Tiến độ check-in"></svg></div>
     <div class="now" id="now" role="button" tabindex="0" aria-label="Tới khung giờ hiện tại"></div>
     </div>
-    <div class="me"><input id="me" placeholder="Tên bạn (vd: Quý)" maxlength="30" aria-label="Tên của bạn"><span class="sync" id="sync"><i></i><span id="st">Đang kết nối sổ chung…</span></span></div>
+    <div class="me"><input id="me" type="hidden"><div class="who" id="who" role="group" aria-label="Thành viên nhóm"></div><span class="sync" id="sync"><i></i><span id="st">Đang kết nối sổ chung…</span></span></div>
   </div>
 </header>
 
@@ -2663,8 +2687,8 @@ function showGate(msg){
   if(!gate){
     gate=document.createElement('div');
     gate.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(20,40,30,.92);display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit');
-    gate.innerHTML='<form style="background:#fff;border-radius:18px;padding:22px;max-width:340px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h2 style="margin:0 0 6px;font-size:20px;color:#1f3d2f">Sổ check-in Đà Lạt</h2><p style="margin:0 0 14px;color:#555;font-size:14px">Nhập mã nhóm để xem và check-in cùng cả nhóm.</p><input name="p" autocomplete="off" placeholder="Mã nhóm" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1.5px solid #c8d3cc;border-radius:12px"><p class="gm" style="color:#b3261e;font-size:13px;min-height:18px;margin:8px 0 0"></p><button style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:12px;background:#1f3d2f;color:#fff;font-size:16px;font-weight:600">Vào sổ</button></form>';
-    gate.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var v=this.p.value.trim();if(!v)return;PASS=v;try{localStorage.setItem('dl-pass',v)}catch(x){}gate.querySelector('.gm').textContent='Đang kiểm tra…';pull()});
+    gate.innerHTML='<form style="background:#fff;border-radius:18px;padding:22px;max-width:340px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h2 style="margin:0 0 6px;font-size:20px;color:#1f3d2f">Sổ check-in Đà Lạt</h2><p style="margin:0 0 14px;color:#555;font-size:14px">Nhập mã nhóm để xem và check-in cùng cả nhóm.</p><input name="p" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mã nhóm" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1.5px solid #c8d3cc;border-radius:12px"><p class="gm" style="color:#b3261e;font-size:13px;min-height:18px;margin:8px 0 0"></p><button style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:12px;background:#1f3d2f;color:#fff;font-size:16px;font-weight:600">Vào sổ</button></form>';
+    gate.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var v=this.p.value.trim().toLowerCase();if(!v)return;PASS=v;try{localStorage.setItem('dl-pass',v)}catch(x){}gate.querySelector('.gm').textContent='Đang kiểm tra…';pull()});
     document.body.appendChild(gate);
   }
   gate.style.display='flex';gate.querySelector('.gm').textContent=msg||'';
@@ -2829,7 +2853,7 @@ function optRow(id,o,tag,sname){const c=checks[id];
 let OPEN=new Set();try{OPEN=new Set(JSON.parse(localStorage.getItem('dl-open')||'[]'))}catch(e){}
 const cardHead=(k,t,lab,opts)=>{const done=opts.filter(([id])=>checks[id]).map(x=>x[1]);const np=opts.reduce((n,[id])=>n+((photos[id]||[]).length),0);const o=OPEN.has(k);
   const sum=done.length?`Đã đến: ${esc(done.join(', '))}${np?` · ${np} ảnh`:''}`:opts.length>1?`${opts.length} lựa chọn · A: ${esc(opts[0][1])}`:esc(opts[0][1]);
-  return `<div class="card${o?' open':''}"><button type="button" class="ch" data-tg="${esc(k)}" aria-expanded="${o}"><span class="t">${t}</span><span class="hd"><span class="k">${lab}</span><span class="sm${done.length?' ok':''}">${sum}</span></span><span class="chev" aria-hidden="true"></span></button><div class="cb">`};
+  return `<div class="card${o?' open':''}"><button type="button" class="ch" data-tg="${esc(k)}" aria-expanded="${o}"><span class="t">${t}</span><span class="wh"><span class="k">${lab}</span><span class="sm${done.length?' ok':''}">${sum}</span></span><span class="chev" aria-hidden="true"></span></button><div class="cb">`};
 function aoBlock(){const h=AOX.some((_,i)=>checks['ao-'+i]);return `<div class="slot${h?' hit':''}"><span class="dot"></span>${cardHead('ao','+','Thêm điểm chụp áo dài (cân nhắc)',AOX.map((o,i)=>['ao-'+i,o[0]]))}${AOX.map((o,i)=>optRow('ao-'+i,o,`<span class="tag">${i+1}</span>`,'Áo dài')).join('')}</div></div></div>`}
 const HOTEL='Adalia Villa & Hotel, 80/11 Trịnh Hoài Đức, Đà Lạt';
 const N={d1:{'-1':[['23:22 T7 12/12','Xe Phương Trang rời Bến xe An Sương — có mặt trước 22:50',0],['5:30–7:22','Tới Bến xe Đà Lạt, 1 Tô Hiến Thành (xe đêm hay tới sớm) → taxi về khách sạn gửi đồ',1]],4:[['12:30','Về khách sạn nghỉ, nhận phòng, thay áo dài',1]],6:[['16:00','Về khách sạn thay lại đồ buổi sáng',1]],9:[['20:00','Về khách sạn, ngủ sớm',1]]},
@@ -3069,6 +3093,61 @@ const to=setTimeout(()=>status('Kết nối hơi chậm… vẫn đang thử.'),
   window.claude.use('assets').then(a=>{assets=a;if(!typing())renderAll()}).catch(()=>{});
 })();
 }
+</script>
+<script>
+(()=>{
+const meIn=document.getElementById('me'),bar=document.getElementById('who');
+let members=[],phones={},db=null,ov=null,picked=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>esc((String(n).trim()[0]||'?').toUpperCase());
+const dig=s=>String(s||'').replace(/[^\d+]/g,'');
+const fmt=s=>{const d=dig(s);return d.length===10?d.replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3'):d};
+const me=()=>meIn.value.trim();
+function setMe(n){meIn.value=n;try{localStorage.setItem('dl-me',n)}catch(e){}meIn.dispatchEvent(new Event('change'));render()}
+function close(){if(ov){ov.remove();ov=null}}
+function open(html,bind){close();ov=document.createElement('div');ov.className='wov';ov.innerHTML='<div class="wsheet" role="dialog" aria-modal="true">'+html+'</div>';
+  ov.addEventListener('click',e=>{if(e.target===ov&&!ov.dataset.lock)close()});document.body.appendChild(ov);bind&&bind(ov.firstChild)}
+function render(){
+  if(!members.length){bar.innerHTML='';return}
+  const m=me();
+  if(!members.includes(m)){bar.innerHTML='<button class="wq" data-pick>Bạn là ai? Chọn tên</button>';return}
+  bar.innerHTML=`<button class="wm" data-p="${esc(m)}" aria-label="Bạn là ${esc(m)} — bấm để sửa số hoặc chọn lại tên"><i>${ini(m)}</i><span>${esc(m)}<br><small>Bạn · bấm để sửa</small></span></button>`+
+    members.filter(x=>x!==m).map(x=>`<button class="wo" data-p="${esc(x)}" aria-label="Liên lạc ${esc(x)}">${esc(x)}</button>`).join('');
+}
+function pick(force){
+  const m=me();
+  open(`${force?'':'<button class="x" data-c aria-label="Đóng">×</button>'}<h2>Bạn là ai?</h2><p>Chọn tên của bạn. Check-in, ảnh và chi tiêu sẽ ghi tên này.</p>
+   <div class="pick">${members.map(x=>`<button data-n="${esc(x)}" aria-pressed="${x===m}"><span class="av">${ini(x)}</span>${esc(x)}</button>`).join('')}</div>`,el=>{
+    if(force)ov.dataset.lock='1';
+    el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;setMe(n);if(!phones[n])mine();else close()});
+    const c=el.querySelector('[data-c]');if(c)c.onclick=close});
+}
+function mine(){
+  const m=me(),ph=phones[m]||'';
+  open(`<button class="x" data-c aria-label="Đóng">×</button><div class="wh"><span class="av">${ini(m)}</span><div><b>${esc(m)}</b><small>Đây là bạn</small></div></div>
+   <form><label for="wph">Số điện thoại của bạn (để cả nhóm gọi / Zalo)</label><input id="wph" name="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" value="${esc(fmt(ph))}" maxlength="15">
+   <button class="btn pri" type="submit">Lưu số</button></form><button class="btn" data-re>Chọn nhầm? Chọn lại tên</button>`,el=>{
+    el.querySelector('[data-c]').onclick=close;
+    el.querySelector('[data-re]').onclick=()=>pick(false);
+    el.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=dig(e.target.ph.value);
+      if(v&&!/^\+?\d{9,12}$/.test(v)){e.target.ph.focus();e.target.ph.setCustomValidity('Số chưa đúng');e.target.ph.reportValidity();e.target.ph.setCustomValidity('');return}
+      const np={...phones,[m]:v};if(!v)delete np[m];
+      try{await db.doc('settings/people').set({phones:np});phones=np;close();render()}catch(x){alert('Chưa lưu được, thử lại khi có mạng.')}}});
+}
+function other(n){
+  const ph=phones[n],d=dig(ph);
+  open(`<button class="x" data-c aria-label="Đóng">×</button><div class="wh"><span class="av">${ini(n)}</span><div><b>${esc(n)}</b><small>${d?esc(fmt(ph)):'Chưa có số'}</small></div></div>
+   ${d?`<div class="acts"><a class="call" href="tel:${esc(d)}">📞 Gọi điện</a><a class="zalo" href="https://zalo.me/${esc(d.replace(/^\+84/,'0'))}" target="_blank" rel="noopener">💬 Zalo</a></div>`
+     :`<div class="no">${esc(n)} chưa nhập số. Nhờ ${esc(n)} mở app, bấm vào tên mình rồi nhập số điện thoại.</div>`}`,el=>{el.querySelector('[data-c]').onclick=close});
+}
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-pick'))return pick(false);const n=b.dataset.p;if(n===me())mine();else other(n)});
+function check(){render();if(members.length&&!members.includes(me())&&!picked&&!ov){picked=true;pick(true)}}
+window.claude.use('db').then(d=>{db=d;
+  d.doc('settings/group').onSnapshot(sn=>{const v=sn.exists?sn.data():null;members=v&&Array.isArray(v.members)?v.members.filter(x=>typeof x==='string'&&x.trim()).slice(0,20):[];check()},()=>{});
+  d.doc('settings/people').onSnapshot(sn=>{const v=sn.exists?sn.data():null;phones=v&&v.phones&&typeof v.phones==='object'?v.phones:{};render()},()=>{});
+}).catch(()=>{});
+render();
+})();
 </script>
 </body>
 </html>
