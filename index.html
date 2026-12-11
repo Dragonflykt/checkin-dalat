@@ -3119,7 +3119,7 @@ function pick(force){
   open(`${force?'':'<button class="x" data-c aria-label="Đóng">×</button>'}<h2>Bạn là ai?</h2><p>Chọn tên của bạn. Check-in, ảnh và chi tiêu sẽ ghi tên này.</p>
    <div class="pick">${members.map(x=>`<button data-n="${esc(x)}" aria-pressed="${x===m}"><span class="av">${ini(x)}</span>${esc(x)}</button>`).join('')}</div>`,el=>{
     if(force)ov.dataset.lock='1';
-    el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;setMe(n);if(!phones[n])mine();else close()});
+    el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{setMe(b.dataset.n);close()});
     const c=el.querySelector('[data-c]');if(c)c.onclick=close});
 }
 function mine(){
