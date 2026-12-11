@@ -3161,7 +3161,7 @@ window.claude.use('db').then(d=>{db=d;
   d.doc('settings/people').onSnapshot(sn=>{const v=sn.exists?sn.data():null;phones=v&&v.phones&&typeof v.phones==='object'?v.phones:{};render()},()=>{});
 }).catch(()=>{});
 render();
-try{const v=window.DalatApp&&DalatApp.version&&DalatApp.version();document.getElementById('ver').textContent=v?'· App '+v:(window.DalatApp?'':'· Bản web')}catch(e){}
+try{const v=window.DalatApp&&DalatApp.version&&DalatApp.version();document.getElementById('ver').textContent=v?'· App v'+String(v).replace(/^v/i,''):(window.DalatApp?'':'· Bản web')}catch(e){}
 })();
 </script>
 </body>
