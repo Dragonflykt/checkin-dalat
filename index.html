@@ -2836,7 +2836,7 @@ const Q={
 'Đồi chè Cầu Đất':'Cầu Đất Farm, Trạm Hành, Đà Lạt',
 'Dốc Đa Quý':'Dốc Đa Quý, Xuân Thọ, Đà Lạt',
 'Khúc cua Cây Mai':'Cua Cây Mai, Xuân Trường, Đà Lạt',
-'Cơm lam gà nướng Lá Tiêu Rừng':'Cơm lam - Gà nướng Lá Tiêu Rừng, 178 Hùng Vương, Đà Lạt',
+'Cơm lam gà nướng Lá Tiêu Rừng':'178 Hùng Vương, Đà Lạt|ChIJY6mwa84TcTERFSP_w2RD61A',
 'Nem nướng Bà Hùng':'Nem nướng Bà Hùng, 3 đường Trần Hưng Đạo, Đà Lạt',
 'Lẩu gà lá é 81 Hùng Vương':'Lẩu Gà Lá É 81 Hùng Vương, Đà Lạt',
 'Tiệm nướng Đồi Nhà Đèn':'Tiệm nướng Đồi Nhà Đèn, Hùng Vương, Đà Lạt',
@@ -2864,7 +2864,7 @@ const Q={
 const L='ABC',TOTAL=D.reduce((n,d)=>n+d.slots.length,0);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const gm=q=>/^https:\/\/maps\.app\.goo\.gl\//.test(q)?q:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const gm=q=>{if(/^https:\/\/maps\.app\.goo\.gl\//.test(q))return q;const[s,pid]=String(q).split('|');return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s)+(pid?'&query_place_id='+encodeURIComponent(pid):'')};
 const adr=(n,a)=>{const q=Q[n];if(Array.isArray(q))return `${esc(a)}<span class="chips">${q.map(([l,x])=>`<a class="chip" href="${gm(x)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</span>`;return `<a href="${gm(q||n+', '+String(a).split(' · ')[0]+', Đà Lạt')}" target="_blank" rel="noopener">${esc(a)} ↗</a>`};
 const fmt=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})};
 const hit=(d,si)=>d.slots[si][2].some((_,oi)=>checks[`${d.id}-${si}-${oi}`]);
