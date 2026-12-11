@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check-in Đà Lạt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, polished travel app — confident on a phone mid-trip
+   IDEA: a travel passport over a misty Đà Lạt morning; each place gets an ink stamp
+   PICTURE: layered pine hills, cloud bands, TV tower and a mai anh đào branch, with a progress ring
+   COLOUR+TYPE: pine green field, mai anh đào pink accent, white cards; Inter
+   LAYOUT: illustrated header, sticky segmented day tabs, vertical timeline of cards */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f1,#0b120e);--card:light-dark(#fff,#141e18);--ink:light-dark(#142019,#e8eee9);--mute:light-dark(#647268,#9cada2);--pine:light-dark(#17402e,#2e6a4c);--pine2:light-dark(#0f2d20,#0f2219);--pink:light-dark(#e2457a,#ff6f9c);--pinkbg:light-dark(#fdeef3,#2a1720);--line:light-dark(#e4e8e3,#223029);--sh:0 1px 2px rgba(20,32,25,.06),0 6px 20px rgba(20,32,25,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.011em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+h1,h2,h3,.t,.ring b,.seg b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.022em}
+h1{font-weight:700}.t{font-weight:700}.ink{letter-spacing:.03em}
+html body :is(.hero h1,.dayhead h2,.k,.extra h2,#album h3){font-family:"Dancing Script",cursive;letter-spacing:0;font-weight:700}
+html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhead h2{font-size:30px}html body .k{font-size:22px;line-height:1.1}html body .extra h2{font-size:26px}html body #album h3{font-size:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:linear-gradient(180deg,#2c5d47 0%,#17402e 55%,#0f2d20 100%);color:#fff;overflow:hidden}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:100%;pointer-events:none}
+.hero .in{position:relative;max-width:820px;margin:auto;padding:clamp(28px,6vw,52px) max(5vw,16px) clamp(34px,6vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:5px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.hero h1{margin:14px 0 6px;font-size:clamp(32px,7vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:0;opacity:.85;max-width:420px}
+.ring{width:150px;height:150px;position:relative;flex:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+.ring svg{width:100%;height:100%;overflow:visible}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{display:block;font-size:30px;line-height:1;font-weight:800}.ring small{font-size:13px;opacity:.85}
+.me{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.me input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;min-height:44px;color:#fff;width:min(240px,100%);font-size:16px;backdrop-filter:blur(6px)}
+.me input::placeholder{color:rgba(255,255,255,.65)}
+.sync{display:inline-flex;gap:8px;align-items:center;font-size:13px;opacity:.9}
+.sync i{width:8px;height:8px;border-radius:50%;background:#f5c04a;box-shadow:0 0 0 4px rgba(245,192,74,.2)}
+.sync.ok i{background:#7be0a6;box-shadow:0 0 0 4px rgba(123,224,166,.2)}
+.sync.err i{background:#ff7a8a;box-shadow:0 0 0 4px rgba(255,122,138,.2)}
+.stat{display:flex;gap:18px;align-items:center}
+.now{min-width:150px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;backdrop-filter:blur(6px);line-height:1.3}
+.now{cursor:default;text-align:left;color:#fff;font:inherit;display:flex;flex-direction:column;justify-content:center;padding:14px 18px}
+.now:active{transform:scale(.98)}
+.now .go{font-size:12px;opacity:.75;margin-top:4px}
+.now .ck2{font-size:clamp(40px,11vw,52px);line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.now .dd{font-size:15px;opacity:.9;margin-top:4px}
+.now .nt{display:flex;gap:12px;align-items:flex-start}.now .nt>div:first-child{flex:none}
+.tipw{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;max-width:520px}
+.tdot{flex:none;width:9px;height:9px;border-radius:50%;background:#ff4d5e;margin-top:7px;animation:tdot 1.6s ease-out infinite}
+@keyframes tdot{0%{box-shadow:0 0 0 0 rgba(255,77,94,.65)}70%{box-shadow:0 0 0 8px rgba(255,77,94,0)}100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}}
+.tip{flex:1;min-width:0;font-size:15px;line-height:1.35;font-weight:600;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:calc(1.35em*2)}
+.tip.out{opacity:0!important;transform:translateY(-10px)!important}.tip.reset{transition:none}
+.tip.on{opacity:1;transform:none}.tip.first{color:#ffd1e0}
+.now .tg{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;background:#f59ab8;color:#3b0f1f;border-radius:999px;padding:2px 9px}
+.now .wx2{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-size:13px}
+.now .wx2 b{font-size:17px;white-space:nowrap}.now .wx2 svg{width:26px;height:26px;flex:none}
+@media(max-width:560px){.hero .in{grid-template-columns:1fr}.ring{width:128px;height:128px}.now{flex:1}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="grunge" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 4.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+<path id="sealRing" d="M50,50 m-33,0 a33,33 0 1,1 66,0 a33,33 0 1,1 -66,0"/>
+<path id="sealEdge" fill-rule="evenodd" d="M98.80,50.00 L98.34,51.52 L97.21,52.97 L95.98,54.35 L95.25,55.72 L95.34,57.18 L96.07,58.79 L96.90,60.48 L97.22,62.12 L96.67,63.56 L95.36,64.74 L93.77,65.76 L92.50,66.83 L91.95,68.15 L92.09,69.81 L92.50,71.65 L92.59,73.41 L91.96,74.82 L90.58,75.75 L88.79,76.36 L87.14,76.98 L86.04,77.96 L85.58,79.44 L85.48,81.28 L85.26,83.11 L84.51,84.51 L83.11,85.26 L81.28,85.48 L79.44,85.58 L77.96,86.04 L76.98,87.14 L76.36,88.79 L75.75,90.58 L74.82,91.96 L73.41,92.59 L71.65,92.50 L69.81,92.09 L68.15,91.95 L66.83,92.50 L65.76,93.77 L64.74,95.36 L63.56,96.67 L62.12,97.22 L60.48,96.90 L58.79,96.07 L57.18,95.34 L55.72,95.25 L54.35,95.98 L52.97,97.21 L51.52,98.34 L50.00,98.80 L48.48,98.34 L47.03,97.21 L45.65,95.98 L44.28,95.25 L42.82,95.34 L41.21,96.07 L39.52,96.90 L37.88,97.22 L36.44,96.67 L35.26,95.36 L34.24,93.77 L33.17,92.50 L31.85,91.95 L30.19,92.09 L28.35,92.50 L26.59,92.59 L25.18,91.96 L24.25,90.58 L23.64,88.79 L23.02,87.14 L22.04,86.04 L20.56,85.58 L18.72,85.48 L16.89,85.26 L15.49,84.51 L14.74,83.11 L14.52,81.28 L14.42,79.44 L13.96,77.96 L12.86,76.98 L11.21,76.36 L9.42,75.75 L8.04,74.82 L7.41,73.41 L7.50,71.65 L7.91,69.81 L8.05,68.15 L7.50,66.83 L6.23,65.76 L4.64,64.74 L3.33,63.56 L2.78,62.12 L3.10,60.48 L3.93,58.79 L4.66,57.18 L4.75,55.72 L4.02,54.35 L2.79,52.97 L1.66,51.52 L1.20,50.00 L1.66,48.48 L2.79,47.03 L4.02,45.65 L4.75,44.28 L4.66,42.82 L3.93,41.21 L3.10,39.52 L2.78,37.88 L3.33,36.44 L4.64,35.26 L6.23,34.24 L7.50,33.17 L8.05,31.85 L7.91,30.19 L7.50,28.35 L7.41,26.59 L8.04,25.18 L9.42,24.25 L11.21,23.64 L12.86,23.02 L13.96,22.04 L14.42,20.56 L14.52,18.72 L14.74,16.89 L15.49,15.49 L16.89,14.74 L18.72,14.52 L20.56,14.42 L22.04,13.96 L23.02,12.86 L23.64,11.21 L24.25,9.42 L25.18,8.04 L26.59,7.41 L28.35,7.50 L30.19,7.91 L31.85,8.05 L33.17,7.50 L34.24,6.23 L35.26,4.64 L36.44,3.33 L37.88,2.78 L39.52,3.10 L41.21,3.93 L42.82,4.66 L44.28,4.75 L45.65,4.02 L47.03,2.79 L48.48,1.66 L50.00,1.20 L51.52,1.66 L52.97,2.79 L54.35,4.02 L55.72,4.75 L57.18,4.66 L58.79,3.93 L60.48,3.10 L62.12,2.78 L63.56,3.33 L64.74,4.64 L65.76,6.23 L66.83,7.50 L68.15,8.05 L69.81,7.91 L71.65,7.50 L73.41,7.41 L74.82,8.04 L75.75,9.42 L76.36,11.21 L76.98,12.86 L77.96,13.96 L79.44,14.42 L81.28,14.52 L83.11,14.74 L84.51,15.49 L85.26,16.89 L85.48,18.72 L85.58,20.56 L86.04,22.04 L87.14,23.02 L88.79,23.64 L90.58,24.25 L91.96,25.18 L92.59,26.59 L92.50,28.35 L92.09,30.19 L91.95,31.85 L92.50,33.17 L93.77,34.24 L95.36,35.26 L96.67,36.44 L97.22,37.88 L96.90,39.52 L96.07,41.21 L95.34,42.82 L95.25,44.28 L95.98,45.65 L97.21,47.03 L98.34,48.48 L98.80,50.00Z M8.5,50 a41.5,41.5 0 1,0 83,0 a41.5,41.5 0 1,0 -83,0Z"/>
+</defs></svg>
+<header class="hero">
+  <svg class="scene" viewBox="0 0 800 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7a5e"/><stop offset="1" stop-color="#24523d"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4a36"/><stop offset="1" stop-color="#123323"/></linearGradient>
+      <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <symbol id="pine" viewBox="0 0 20 50"><path d="M10 0 3 16h4L1 30h5L0 44h20l-6-14h5l-6-14h4z" fill="currentColor"/><rect x="8.5" y="43" width="3" height="7" fill="currentColor"/></symbol>
+    </defs>
+    <path d="M0 210 C120 170 220 190 330 160 S560 120 800 170 V320 H0Z" fill="url(#h1)" opacity=".55"/>
+    <g fill="#1d4532"><rect x="612" y="70" width="3" height="96"/><path d="M606 166h15l-6-70h-3z"/><rect x="603" y="100" width="21" height="3"/><rect x="606" y="124" width="15" height="3"/></g>
+    <rect x="0" y="170" width="800" height="60" fill="url(#mist)"/>
+    <path d="M0 250 C140 210 260 240 400 215 S660 200 800 230 V320 H0Z" fill="url(#h2)"/>
+    <g color="#0e2a1d"><use href="#pine" x="40" y="196" width="22" height="56"/><use href="#pine" x="70" y="186" width="28" height="70"/><use href="#pine" x="104" y="204" width="20" height="50"/><use href="#pine" x="690" y="186" width="26" height="66"/><use href="#pine" x="722" y="200" width="20" height="52"/><use href="#pine" x="750" y="180" width="30" height="76"/></g>
+    <rect x="0" y="250" width="800" height="40" fill="url(#mist)"/>
+    <path d="M0 290 C200 270 420 296 800 276 V320 H0Z" fill="#0b2419"/>
+    <g opacity=".95"><path d="M800 20 C740 40 700 60 660 96" stroke="#5a3a2c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M730 50 C716 36 704 34 690 36" stroke="#5a3a2c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#f59ab8"><circle cx="662" cy="94" r="7"/><circle cx="676" cy="82" r="6"/><circle cx="690" cy="36" r="6"/><circle cx="702" cy="66" r="7"/><circle cx="720" cy="56" r="6"/><circle cx="744" cy="40" r="7"/><circle cx="770" cy="30" r="6"/><circle cx="706" cy="40" r="5"/></g>
+      <g fill="#fff" opacity=".75"><circle cx="664" cy="92" r="2"/><circle cx="702" cy="64" r="2"/><circle cx="744" cy="38" r="2"/></g></g>
+  </svg>
+  <div class="in">
+    <div>
+      <span class="eyebrow">CN 13/12 → T3 15/12 · 3 ngày 2 đêm</span>
+      <h1>Sổ check-in Đà Lạt</h1>
+      <div class="tipw"><span class="tdot" aria-hidden="true"></span><div class="tip" id="tip" aria-live="polite"></div></div>
+    </div>
+    <div class="stat">
+    <div class="ring" aria-live="polite"><svg id="ringsvg" viewBox="0 0 120 120" role="img" aria-label="Tiến độ check-in"></svg></div>
+    <div class="now" id="now" role="button" tabindex="0" aria-label="Tới khung giờ hiện tại"></div>
+    </div>
+    <div class="me"><input id="me" placeholder="Tên bạn (vd: Quý)" maxlength="30" aria-label="Tên của bạn"><span class="sync" id="sync"><i></i><span id="st">Đang kết nối sổ chung…</span></span></div>
+  </div>
+</header>
+
+<style>
+.mini{position:fixed;top:0;left:0;right:0;z-index:20;height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(5vw,16px);background:rgba(23,64,46,.94);backdrop-filter:blur(10px);color:#fff;transform:translateY(-100%);transition:transform .3s ease;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.mini .mt{font-family:"Dancing Script",cursive;font-weight:700;font-size:24px;line-height:1;transform:scale(1.6) translateY(14px);transform-origin:left center;opacity:0;transition:transform .35s ease,opacity .35s ease}
+.mini .mp{font-size:13px;font-weight:700;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.compact .mini{transform:none}.compact .mini .mt{transform:none;opacity:1}
+.hero h1{transition:opacity .3s,transform .3s;transform-origin:left top}.compact .hero h1{opacity:0;transform:scale(.6) translateY(-20px)}
+.compact .tabs{top:52px}
+.tabs{transition:top .3s ease;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:820px;margin:auto;padding:10px max(5vw,16px)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(86px,1fr);overflow-x:auto;scrollbar-width:none;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:var(--sh)}
+.seg button{border:0;background:none;border-radius:10px;padding:8px 6px;min-height:52px;cursor:pointer;line-height:1.2;transition:background .2s}
+.seg b{display:block;font-size:15px}.seg span{font-size:12px;color:var(--mute)}
+.seg button[aria-selected=true]{background:var(--pine);color:#fff}.seg button[aria-selected=true] span{color:rgba(255,255,255,.8)}
+</style>
+<div class="mini" id="mini" aria-hidden="true"><span class="mt">Sổ check-in Đà Lạt</span><span class="mp" id="mp"></span></div>
+<nav class="tabs" aria-label="Chọn ngày"><div class="in"><div class="seg" id="tabs" role="tablist"></div></div></nav>
+
+<style>
+main{max-width:820px;margin:auto;padding:22px max(5vw,16px) 64px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.dayhead h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.dayhead p{margin:0;color:var(--mute);font-size:14px}
+.dayhead{align-items:center}
+.aof{border:1.5px solid var(--pink);color:var(--pink);background:none;border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer}
+.aof[aria-pressed=true]{background:var(--pink);color:#fff}
+.ao{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:var(--pink);border:1px solid var(--pink);border-radius:999px;padding:1px 8px;vertical-align:2px;white-space:nowrap}
+.note{position:relative;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute);font-size:14px}
+.note b{color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+.note svg{width:18px;height:18px;flex:none}
+.note span:not(.ndot){flex:1 1 180px}
+.note a{color:var(--pink);font-weight:600;text-decoration:none;white-space:nowrap}
+.ndot{position:absolute;left:-24px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.aoonly .opt:not(.isao){display:none}.aoonly .slot:not(:has(.isao)){display:none}
+.tl{position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.slot{position:relative;margin-bottom:14px;scroll-margin-top:150px}
+.dot{position:absolute;left:-28px;top:18px;width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.slot.hit .dot{background:var(--pink);border-color:var(--pink)}
+.slot.hit .dot::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.hd{flex:1;display:flex;flex-direction:column;min-width:0}
+.sm{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif}
+.sm.ok{color:var(--pink);font-weight:600}
+.chev{width:10px;height:10px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+.slot.flash .card{box-shadow:0 0 0 3px var(--pink),var(--sh);transition:box-shadow .3s}
+.card.open .chev{transform:rotate(-135deg)}
+.cb{display:none}.card.open .cb,.aoonly .cb{display:block}
+.t{font-weight:800;font-size:20px;color:var(--pine);white-space:nowrap;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .t{color:#8fd1ad}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .t{color:#8fd1ad}}
+.k{font-weight:600}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);position:relative;transition:background .2s}
+.opt.done{background:var(--pinkbg)}
+.tag{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.tag.A{background:var(--pine);color:#fff;border-color:var(--pine)}
+.nm{font-weight:600;line-height:1.35}
+.ad{font-size:14px;color:var(--mute);margin-top:2px}
+.ad a{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor}
+.ad a:hover{color:var(--pink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ad a.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center;color:var(--ink);font-size:14px;white-space:nowrap}
+.ck{border:1.5px solid var(--pine);background:var(--card);color:var(--pine);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .1s}
+.ck:active{transform:scale(.96)}
+.ck{display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden}
+.ck input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.ck svg{width:18px;height:18px}
+.opt.done .ck{background:none;border-color:transparent;color:var(--mute);font-weight:500;text-decoration:underline}
+.stamp{grid-column:2/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.ink{border:2px solid var(--pink);color:var(--pink);border-radius:8px;padding:2px 10px;font-weight:800;letter-spacing:.02em;transform:rotate(-3deg);animation:thump .35s ease-out;font-size:13px;white-space:nowrap}
+@keyframes thump{from{transform:scale(1.6) rotate(-3deg);opacity:0}to{transform:scale(1) rotate(-3deg);opacity:1}}
+.stamp textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:44px;font-size:16px;resize:vertical;color:var(--ink)}
+.solo .opt{grid-template-columns:minmax(0,1fr) auto}.solo .stamp,.solo .ph{grid-column:1/-1}
+.ph{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.th{width:64px;height:64px;border-radius:10px;overflow:hidden;border:0;padding:0;cursor:pointer;background:var(--line);flex:none}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.pb{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--mute);border-radius:10px;padding:0 12px;height:44px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;background:none;position:relative;overflow:hidden}
+.pb input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.pb svg{width:18px;height:18px}
+.th.pv{opacity:.55;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
+.ph{position:relative;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inf{position:relative}
+.seal{position:absolute;left:22%;top:-10px;width:98px;height:98px;transform:rotate(-12deg);pointer-events:none;color:#d42a3c;opacity:.92;mix-blend-mode:multiply;animation:seal .4s cubic-bezier(.2,1.6,.4,1) both;z-index:2}
+@keyframes seal{from{transform:scale(1.7) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-12deg);opacity:.92}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seal{mix-blend-mode:normal;color:#ff5a6a}}
+:root[data-theme=dark] .seal{mix-blend-mode:normal;color:#ff5a6a}
+.solo .seal{left:28%}
+.pha{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.solo .pha{grid-column:1/-1}
+.pha:empty{display:none}
+.opt.done{grid-template-columns:28px minmax(0,1fr) auto}.solo .opt.done{grid-template-columns:minmax(0,1fr) auto}
+.opt.done>.ck{grid-column:-2;grid-row:1;justify-self:end;align-self:start;min-height:36px;padding:0 4px}
+.busy{font-size:13px;color:var(--pink);font-weight:600}
+@media(max-width:480px){.opt:not(.done){grid-template-columns:28px minmax(0,1fr);row-gap:10px}.opt:not(.done) .ck{grid-column:2;justify-self:start}.solo .opt:not(.done){grid-template-columns:minmax(0,1fr)}.solo .opt:not(.done) .ck{grid-column:1}}
+</style>
+<main>
+  <div class="dayhead"><div><h2 id="dh"></h2><p id="dp"></p></div><button class="aof" id="aof" aria-pressed="false">Chỉ hiện điểm áo dài</button></div>
+  <section class="tl" id="list" aria-live="polite"></section>
+
+<style>
+#album .pl{margin-bottom:22px}
+.exl{grid-column:2/-1;display:flex;flex-direction:column;gap:6px}
+.solo .exl{grid-column:1/-1}
+.exi{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.exi b{color:var(--ink);font-variant-numeric:tabular-nums}
+.exi button,.mx{border:0;background:none;color:var(--mute);cursor:pointer;min-height:32px;padding:0 6px;text-decoration:underline;font-size:13px}
+.payapp{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--pink);color:var(--pink);font-weight:600;text-decoration:none;white-space:nowrap}
+.ef,.eef{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.eef input,.eef select{border:1px solid var(--pink);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--card);font-size:16px;color:var(--ink);flex:1 1 110px;width:110px}
+.eef button:not(.mx){background:var(--pink);color:#fff;border:0;border-radius:10px;padding:0 14px;min-height:44px;font-weight:600;cursor:pointer}
+.ef input,.ef select,.mf input,.mf select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--card);font-size:16px;color:var(--ink)}
+.ef input{flex:1 1 120px;width:120px}
+.ef button,.mf button.go{background:var(--pine);color:#fff;border:0;border-radius:10px;padding:0 14px;min-height:44px;font-weight:600;cursor:pointer}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh)}
+.mc h3{margin:0 0 10px;font-size:18px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.big div{background:var(--bg);border-radius:12px;padding:12px}
+.big b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big span{font-size:13px;color:var(--mute)}
+.mf{display:grid;gap:8px}
+.mf .rw{display:flex;gap:8px;flex-wrap:wrap}.mf .rw>*{flex:1 1 140px}
+.chk{display:flex;gap:6px;flex-wrap:wrap}
+.chk label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;cursor:pointer}
+.tr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.tr:first-of-type{border-top:0}
+.tr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:#1f8a5b}.neg{color:var(--pink)}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+.tk{border:1.5px dashed var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.tkh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tkh span{color:var(--mute);font-size:14px}
+.tkr,.tkr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:10px}
+.tkr div,.tkr2 div{display:flex;flex-direction:column;gap:2px}.tkr small,.tkr2 small{color:var(--mute);font-size:13px}
+.tkr b{font-size:18px}.tkc{letter-spacing:.08em;color:var(--pink)}
+.bqr{display:block;width:100%;background:var(--pine);color:#fff;border:0;border-radius:12px;min-height:52px;font-size:17px;font-weight:700;cursor:pointer;margin:4px 0 10px}
+.rw2{display:flex;gap:6px;flex-wrap:wrap}
+.wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wx div{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.wx b{display:block;font-size:15px}.wx .tp{font-size:22px;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wx small{display:block;color:var(--mute);font-size:13px}
+@media(max-width:420px){.wx{grid-template-columns:1fr}.wx div{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}}
+.ph2{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ph2:first-of-type{border-top:0}.ph2 span{flex:1}.ph2 small{display:block;color:var(--mute);font-size:13px}
+.ph2 a{color:var(--pine);font-weight:700;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;border:1.5px solid var(--pine);border-radius:999px;padding:8px 14px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sg figure{margin:0;background:var(--bg);border-radius:12px;overflow:hidden}
+.sg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.sg figcaption{padding:8px 10px;font-size:13px}
+.post{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+.qrb{border:1.5px solid var(--pine);background:none;color:var(--pine);border-radius:999px;padding:0 12px;min-height:36px;font-weight:600;cursor:pointer;margin-left:8px}
+.qro{position:fixed;inset:0;z-index:60;background:rgba(6,10,8,.8);display:grid;place-items:center;padding:16px}
+.qro[hidden]{display:none}
+.qro.white{background:#fff}.qro.white .qrc{box-shadow:none;width:min(420px,100%)}.qro.white svg{max-width:360px}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.dots i{width:8px;height:8px;border-radius:50%;background:#d5dbd6}.dots i.on{background:#17402E;width:22px;border-radius:4px}
+.qrc{background:#fff;color:#142019;border-radius:20px;padding:20px;width:min(360px,100%);text-align:center}
+.qrc h3{margin:0 0 4px;font-size:18px}.qrc p{margin:4px 0;font-size:14px;color:#4b5a51}
+.qrc .amt{font-size:28px;font-weight:700;color:#142019;margin:6px 0}
+.qrc svg{width:100%;height:auto;max-width:280px;display:block;margin:8px auto}
+.qrc .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.qrc button{border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:600;cursor:pointer;background:#eef1ed;color:#142019}
+.qrc button.pri{background:#17402E;color:#fff}
+#album h3{margin:0 0 2px;font-size:18px}
+#album .meta{color:var(--mute);font-size:13px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.grid button{aspect-ratio:1;border:0;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--line)}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.grid button:hover img{transform:scale(1.04)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--mute)}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,10,8,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}
+.lb[hidden]{display:none}
+.lb header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px}
+.lb .cap{font-size:14px;opacity:.9}.lb .cap b{display:block;font-size:16px;opacity:1}
+.lb figure{margin:0;display:grid;place-items:center;padding:0 8px;min-height:0}
+.lb figure img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.lb footer{display:flex;justify-content:space-between;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.lb button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;min-height:44px;min-width:44px;padding:0 16px;font-weight:600;cursor:pointer}
+.lb .del{background:none;color:#ff8fa6}
+</style>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Xem ảnh">
+  <header><div class="cap" id="lbc"></div><button id="lbx" aria-label="Đóng">✕</button></header>
+  <figure><img id="lbi" alt=""></figure>
+  <footer><button id="lbp" aria-label="Ảnh trước">‹ Trước</button><button class="del" id="lbd">Xoá ảnh</button><button id="lbn" aria-label="Ảnh sau">Sau ›</button></footer>
+</div>
+
+<style>
+.extra{margin-top:32px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--sh)}
+.extra h2{margin:0 0 4px;font-size:20px}
+.extra p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px}
+.row .xp{height:46px}
+.row input{border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;background:var(--bg);font-size:16px}
+.row button{background:var(--pink);color:#fff;border:0;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:700;cursor:pointer}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+#xl{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+#xl:empty{display:none}
+#xl .opt{grid-template-columns:minmax(0,1fr) auto;border-top:0}
+#xl .opt+.opt{border-top:1px solid var(--line)}
+#xl .ph{grid-column:1/-1}
+.foot{margin-top:28px;text-align:center;color:var(--mute);font-size:13px}
+</style>
+  <section class="extra">
+    <h2>Điểm ngoài lịch</h2>
+    <p>Ghé chỗ nào không có trong plan thì ghi vào đây.</p>
+    <form class="row" id="xf">
+      <input id="xn" placeholder="Tên quán / địa điểm" maxlength="80" required>
+      <input id="xa" placeholder="Địa chỉ hoặc ghi chú" maxlength="140">
+      <label class="pb xp"><span id="xpl">Chụp ảnh (bắt buộc)</span><input id="xf1" type="file" accept="image/*" capture="environment" multiple required></label>
+      <button>Đóng dấu</button>
+    </form>
+    <div id="xl"></div>
+  </section>
+  <section id="album" hidden aria-live="polite"></section>
+  <section id="money" hidden></section>
+  <section id="info" hidden></section>
+  <section id="sum" hidden></section>
+  <div class="qro" id="qro" hidden role="dialog" aria-label="Mã QR chuyển khoản"><div class="qrc" id="qrc"></div></div>
+  <p class="foot">Đi Plan A — đông hoặc đóng cửa thì đổi B, C. Bấm địa chỉ để mở Google Maps.</p>
+</main>
+
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+(function(){
+'use strict';
+var API='https://script.google.com/macros/s/AKfycbzeyRNyzfgb5Hm6um0GZeNtG0ezm-Rxx2XU6Seejk211SQmbsQUiYnbGu2kJaIzrFBvFw/exec';
+var PASS='';try{PASS=localStorage.getItem('dl-pass')||''}catch(e){}
+var docs={},subsC={},subsD={},inflight=0,wseq=0,timer=null,gate=null,ready=null,readyRes=null;
+ready=new Promise(function(r){readyRes=r});
+function call(body){
+  body.k=PASS;
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+    .then(function(r){return r.json()})
+    .then(function(j){if(!j||!j.ok){var e=new Error(j&&j.err||'err');e.code=j&&j.err;throw e}return j});
+}
+function colSnap(c){var pre=c+'/',a=[];Object.keys(docs).sort().forEach(function(k){if(k.indexOf(pre)===0){var v=docs[k];a.push({id:k.slice(pre.length),data:function(){return v}})}});return {docs:a,size:a.length,empty:!a.length}}
+function docSnap(p){var v=docs[p];return {id:p.split('/').pop(),exists:v!==undefined,data:function(){return v}}}
+function sig(c){var pre=c+'/',o=[];Object.keys(docs).sort().forEach(function(k){if(k.indexOf(pre)===0)o.push(k,docs[k])});return JSON.stringify(o)}
+function emit(){
+  Object.keys(subsC).forEach(function(c){var s=sig(c);subsC[c].forEach(function(x){if(x.last!==s){x.last=s;try{x.cb(colSnap(c))}catch(e){console.error(e)}}})});
+  Object.keys(subsD).forEach(function(p){var s=JSON.stringify(docs[p]===undefined?null:docs[p]);subsD[p].forEach(function(x){if(x.last!==s){x.last=s;try{x.cb(docSnap(p))}catch(e){console.error(e)}}})});
+}
+function pull(){
+  if(!PASS)return Promise.resolve();
+  var seq=wseq;
+  return call({op:'all'}).then(function(j){
+    if(inflight||seq!==wseq)return;
+    docs=j.docs||{};emit();hideGate();if(readyRes){readyRes(true);readyRes=null}
+  }).catch(function(e){if(e.code==='pass'){PASS='';try{localStorage.removeItem('dl-pass')}catch(x){}showGate('Mã nhóm không đúng, nhập lại nhé.')}});
+}
+function loop(){clearTimeout(timer);timer=setTimeout(function(){pull().then(loop,loop)},document.hidden?60000:7000)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){pull();loop()}});
+function write(op,path,data){
+  var prev=docs[path];
+  if(op==='set')docs[path]=data;
+  else if(op==='update')docs[path]=Object.assign({},docs[path]||{},data);
+  else delete docs[path];
+  emit();inflight++;
+  return call({op:op,path:path,data:data}).then(function(){inflight--;wseq++},function(e){
+    inflight--;wseq++;if(prev===undefined)delete docs[path];else docs[path]=prev;emit();throw e});
+}
+function showGate(msg){
+  if(!gate){
+    gate=document.createElement('div');
+    gate.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(20,40,30,.92);display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit');
+    gate.innerHTML='<form style="background:#fff;border-radius:18px;padding:22px;max-width:340px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h2 style="margin:0 0 6px;font-size:20px;color:#1f3d2f">Sổ check-in Đà Lạt</h2><p style="margin:0 0 14px;color:#555;font-size:14px">Nhập mã nhóm để xem và check-in cùng cả nhóm.</p><input name="p" autocomplete="off" placeholder="Mã nhóm" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1.5px solid #c8d3cc;border-radius:12px"><p class="gm" style="color:#b3261e;font-size:13px;min-height:18px;margin:8px 0 0"></p><button style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:12px;background:#1f3d2f;color:#fff;font-size:16px;font-weight:600">Vào sổ</button></form>';
+    gate.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var v=this.p.value.trim();if(!v)return;PASS=v;try{localStorage.setItem('dl-pass',v)}catch(x){}gate.querySelector('.gm').textContent='Đang kiểm tra…';pull()});
+    document.body.appendChild(gate);
+  }
+  gate.style.display='flex';gate.querySelector('.gm').textContent=msg||'';
+}
+function hideGate(){if(gate)gate.style.display='none'}
+function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(blob)})}
+var db={
+  collection:function(c){return {onSnapshot:function(cb,err){var x={cb:cb};(subsC[c]=subsC[c]||[]).push(x);if(!readyRes){x.last=sig(c);cb(colSnap(c))}return function(){subsC[c]=subsC[c].filter(function(y){return y!==x})}}}},
+  doc:function(p){return {
+    set:function(v){return write('set',p,v)},
+    update:function(v){return write('update',p,v)},
+    delete:function(){return write('del',p)},
+    onSnapshot:function(cb,err){var x={cb:cb};(subsD[p]=subsD[p]||[]).push(x);if(!readyRes){x.last=JSON.stringify(docs[p]===undefined?null:docs[p]);cb(docSnap(p))}return function(){subsD[p]=subsD[p].filter(function(y){return y!==x})}}
+  }}
+};
+var assets={
+  upload:function(blob){return b64(blob).then(function(s){return call({op:'up',b64:s,mime:blob.type||'image/jpeg',name:'checkin-'+Date.now()+'.jpg'})}).then(function(j){return {id:j.id,url:j.url}})},
+  delete:function(id){return call({op:'rm',id:id})}
+};
+window.claude={use:function(n){
+  if(n==='db')return ready.then(function(){return db});
+  if(n==='assets')return ready.then(function(){return assets});
+  return Promise.reject(new Error('n/a'));
+}};
+function start(){if(!PASS)showGate();else pull();loop()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<script>
+{
+const D=[
+{id:'d1',tab:'Ngày 1',date:'CN 13/12',area:'Trung tâm · chiều mặc áo dài',slots:[
+['Sớm','Gửi hành lý',[['KS Adalia','80/11 Trịnh Hoài Đức']]],
+['7:30','Ăn sáng',[['Bánh mì xíu mại cô Tâm','gần Nhà Chung'],['Bánh ướt lòng gà Quán Liên','44 Tăng Bạt Hổ'],['Phở 126','23/18 Trần Phú']]],
+['8:30','Chụp ảnh',[['Tường hoa Đống Đa','hẻm 63, số 5 & số 19 Đống Đa'],['Soho Coffee','21 Hoàng Hoa Thám'],['Salt Air','36/5 Yersin']]],
+['10:00','Cafe',[['Cone Coffee','99 Trần Khánh Dư'],['Góc Của Tùng','hẻm 32 Đường 3/4'],['Cafe Tùng','6 Khu Hòa Bình']]],
+['11:30','Ăn trưa',[['Miến gà trộn Nguyễn Gia','33 Ngô Quyền'],['Tiệm mì An Gia','96A Trần Nhật Duật'],['Phở 126','23/18 Trần Phú']]],
+['14:30','Chùa · áo dài',[['Chùa Tàu + ya ua Quán 48','385 Khe Sanh'],['Chùa Linh Phước','120 Tự Phước, Trại Mát'],['Chùa Linh Sơn','120 Nguyễn Văn Trỗi']]],
+['15:15','Đường hoa · áo dài',[['Trần Hưng Đạo → Hồ Tùng Mậu → Cô Giang','Trần Hưng Đạo'],['Dốc Sương Nguyệt Ánh','Sương Nguyệt Ánh'],['Đường Trần Phú','Trần Phú']]],
+['16:45','Ăn tối',[['Lẩu bò Ba Toa Quán Gỗ','29/1 Hoàng Diệu'],['Lẩu bò Dìn','8/1 Hoàng Diệu'],['Đôi Đũa','96 Phù Đổng Thiên Vương']]],
+['18:15','Dạo tối',[['Hồ Xuân Hương + Quảng trường Lâm Viên','Trần Quốc Toản'],['Tháp Viễn thông lên đèn','Bưu điện, Trần Phú'],['Bánh tráng nướng Luyến','85 Yersin']]],
+['19:00','Chợ đêm',[['Chợ đêm & khu Hòa Bình','Nguyễn Thị Minh Khai']]]]},
+{id:'d2',tab:'Ngày 2',date:'T2 14/12',area:'Phía Đông · săn mây',slots:[
+['5:15','Săn mây',[['Quán Hồng','đường Lộc Quý, Đa Lộc, Xuân Trường'],["The Diff House's",'066/3 Đất Làng, Trường Xuân'],['Trên Đồi Có Mây','cua Cây Mai, Xuân Trường']]],
+['7:15','Mai anh đào',[['Đồi chè Cầu Đất','Trường Thọ, Trạm Hành'],['Dốc Đa Quý','Xuân Thọ'],['Khúc cua Cây Mai','Xuân Trường']]],
+['9:45','Ăn sáng (gần KS)',[['Quán ăn sáng quanh KS Adalia','quanh đường Trịnh Hoài Đức · bấm để xem các quán gần']]],
+['13:00','Ăn trưa',[['Cơm lam gà nướng','178 Hùng Vương'],['Nem nướng Bà Hùng','3 Trần Hưng Đạo'],['Lẩu dê Lệ Dung','5 Hồ Xuân Hương']]],
+['14:30','Cafe',[['Dốc Thị','hẻm 108 Hùng Vương'],['Lời Của Gió','Huỳnh Tấn Phát'],['Trạm Ký Ức','87 Huỳnh Tấn Phát']]],
+['16:30','Hoàng hôn',[['Hidden Land','đường Lâm Văn Thạnh · mở 7:30–18:30, không vé'],['Miền Du Mục','Lâm Văn Thạnh'],['Xóm Lèo','KQH Huỳnh Tấn Phát, Trại Mát']]],
+['18:30','Ăn tối',[['Lẩu gà lá é','đường Trần Quý Cáp'],['Tao Ngộ','89 Hai Bà Trưng'],['Ò Ó O','11 Kim Đồng']]],
+['19:45','Dạo tối',[['Xóm Lèo lên đèn','KQH Huỳnh Tấn Phát'],['Làng Vũ Thị','Dốc số 7 Trại Mát'],['Ốc Hoàng Hà','84 Nguyễn Thị Nghĩa']]]]},
+{id:'d3',tab:'Ngày 3',date:'T3 15/12',area:'Trung tâm · ăn nhẹ bụng trước khi lên xe',slots:[
+['8:00','Ăn sáng',[['Phở 126','23/18 Trần Phú'],['Miến gà Nga','52 Nguyễn Chí Thanh'],['Bánh mì xíu mại cô Tâm','gần Nhà Chung']]],
+['9:00','Cafe',[['Soho Coffee','21 Hoàng Hoa Thám'],['Góc Của Tùng','hẻm 32 Đường 3/4'],['Cone Coffee','99 Trần Khánh Dư']]],
+['10:15','Ăn trưa sớm',[['Tường Gà','400 Xô Viết Nghệ Tĩnh'],['Miến gà Nga','52 Nguyễn Chí Thanh']]]]}];
+const Q={
+'KS Adalia':'Adalia Villa & Hotel, 80/11 đường Trịnh Hoài Đức, Đà Lạt',
+'Bánh mì xíu mại cô Tâm':'Bánh mì xíu mại Tâm, Nhà Chung, Đà Lạt',
+'Bánh ướt lòng gà Quán Liên':'Liên Bánh Ướt Lòng Gà 44 Tăng Bạt Hổ, Đà Lạt',
+'Phở 126':'Phở 126, 23/18 đường Trần Phú, Đà Lạt',
+'Tường hoa Đống Đa':[['Tường hoa hẻm 63','Hẻm 63 đường Đống Đa, Xuân Hương, Đà Lạt'],['Tường hoa số 5','5 đường Đống Đa, Xuân Hương, Đà Lạt'],['Tường hoa tím (đối diện Rin Hotel)','19 đường Đống Đa, Xuân Hương, Đà Lạt']],
+'Soho Coffee':'Soho Coffee, 21 đường Hoàng Hoa Thám, Đà Lạt',
+'Salt Air':'Salt Air, 36/5 đường Yersin, Đà Lạt',
+'Cone Coffee':'Cone Coffee, 99 đường Trần Khánh Dư, Đà Lạt',
+'Góc Của Tùng':'Góc Của Tùng cafe Đà Lạt',
+'Cafe Tùng':'Cafe Tùng, 6 Khu Hòa Bình, Đà Lạt',
+'Miến gà trộn Nguyễn Gia':'Phở Nguyễn Gia, 33 đường Ngô Quyền, Đà Lạt',
+'Tiệm mì An Gia':'Tiệm mì An Gia, 96A đường Trần Nhật Duật, Đà Lạt',
+'Chùa Tàu + ya ua Quán 48':[['Chùa Tàu','Chùa Thiên Vương Cổ Sát, Khe Sanh, Đà Lạt'],['Ya ua Quán 48','Yaourt Phô Mai Quán 48 Cô Cúc Đà Lạt']],
+'Chùa Linh Phước':'Chùa Linh Phước, Tự Phước, Trại Mát, Đà Lạt',
+'Chùa Linh Sơn':'Chùa Linh Sơn, 120 đường Nguyễn Văn Trỗi, Đà Lạt',
+'Trần Hưng Đạo → Hồ Tùng Mậu → Cô Giang':[['Trần Hưng Đạo','Đường Trần Hưng Đạo, Đà Lạt'],['Hồ Tùng Mậu','Đường Hồ Tùng Mậu, Đà Lạt'],['Cô Giang','Đường Cô Giang, Đà Lạt'],['Tường hoa Cây mai anh đào','Cây mai anh đào, đường Cô Giang, Đà Lạt']],
+'Dốc Sương Nguyệt Ánh':'Đường Sương Nguyệt Ánh, Đà Lạt',
+'Đường Trần Phú':'Đường Trần Phú, Đà Lạt',
+'Lẩu bò Ba Toa Quán Gỗ':'Lẩu bò Ba Toa Quán Gỗ, Hoàng Diệu, Đà Lạt',
+'Lẩu bò Dìn':'Quán Dìn Lẩu Bò Batoa, 8/1 đường Hoàng Diệu, Đà Lạt',
+'Đôi Đũa':'Đôi Đũa, 96 đường Phù Đổng Thiên Vương, Đà Lạt',
+'Hồ Xuân Hương + Quảng trường Lâm Viên':[['Hồ Xuân Hương','Hồ Xuân Hương, Đà Lạt'],['Quảng trường Lâm Viên','Quảng trường Lâm Viên, Đà Lạt'],['Tường hoa tím CF Đồi Cù','Cafe Đồi Cù, Hồ Xuân Hương, Đà Lạt']],
+'Tháp Viễn thông lên đèn':'Tháp Viễn thông Đà Lạt',
+'Bánh tráng nướng Luyến':'Bánh tráng nướng Luyến, 85 đường Yersin, Đà Lạt',
+'Chợ đêm & khu Hòa Bình':[['Chợ đêm','Chợ đêm Đà Lạt'],['Khu Hòa Bình','Khu Hòa Bình, Đà Lạt']],
+'Quán Hồng':'WGR9+HFP Xuân Trường, Đà Lạt',
+"The Diff House's":"The Diff House's, Đất Làng, Trường Xuân, Đà Lạt",
+'Trên Đồi Có Mây':'Trên Đồi Có Mây Coffee, Đà Lạt',
+'Đồi chè Cầu Đất':'Cầu Đất Farm, Trạm Hành, Đà Lạt',
+'Dốc Đa Quý':'Dốc Đa Quý, Xuân Thọ, Đà Lạt',
+'Khúc cua Cây Mai':'Cua Cây Mai, Xuân Trường, Đà Lạt',
+'Cơm lam gà nướng':'Cơm lam gà nướng, 178 đường Hùng Vương, Đà Lạt',
+'Nem nướng Bà Hùng':'Nem nướng Bà Hùng, 3 đường Trần Hưng Đạo, Đà Lạt',
+'Lẩu dê Lệ Dung':'Quán Lệ Dung Đặc Sản Dê, 5 đường Hồ Xuân Hương, Đà Lạt',
+'Dốc Thị':'Dốc Thị cafe, Hùng Vương, Đà Lạt',
+'Lời Của Gió':'Lời Của Gió cafe, Huỳnh Tấn Phát, Đà Lạt',
+'Trạm Ký Ức':'Trạm Ký Ức, 87 đường Huỳnh Tấn Phát, Đà Lạt',
+'Hidden Land':'Hidden Land Đà Lạt, Lâm Văn Thạnh, Đà Lạt',
+'Miền Du Mục':'WFRM+5XV Đà Lạt',
+'Xóm Lèo':'Xóm Lèo, Trại Mát, Đà Lạt',
+'Lẩu gà lá é':'Lẩu gà lá é, Trần Quý Cáp, Đà Lạt',
+'Tao Ngộ':'Lẩu gà lá é Tao Ngộ, 89 đường Hai Bà Trưng, Đà Lạt',
+'Ò Ó O':'Ò Ó O, 11 đường Kim Đồng, Đà Lạt',
+'Xóm Lèo lên đèn':'Xóm Lèo, Trại Mát, Đà Lạt',
+'Làng Vũ Thị':'Làng Vũ Thị, Trại Mát, Đà Lạt',
+'Ốc Hoàng Hà':'Ốc Hoàng Hà, 84 đường Nguyễn Thị Nghĩa, Đà Lạt',
+'Miến gà Nga':'Miến gà Nga, 52 đường Nguyễn Chí Thanh, Đà Lạt',
+'Chợ Đà Lạt':'Chợ Đà Lạt, Nguyễn Thị Minh Khai',
+'Siêu thị Go!':'GO! Đà Lạt, Quảng trường Lâm Viên',
+'Quán ăn sáng quanh KS Adalia':'quán ăn sáng gần 80/11 đường Trịnh Hoài Đức, Đà Lạt',
+'Tường Gà':'Tường Gà, 400 đường Xô Viết Nghệ Tĩnh, Đà Lạt'};
+const L='ABC',TOTAL=D.reduce((n,d)=>n+d.slots.length,0);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gm=q=>/^https:\/\/maps\.app\.goo\.gl\//.test(q)?q:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const adr=(n,a)=>{const q=Q[n];if(Array.isArray(q))return `${esc(a)}<span class="chips">${q.map(([l,x])=>`<a class="chip" href="${gm(x)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</span>`;return `<a href="${gm(q||n+', '+a+', Đà Lạt')}" target="_blank" rel="noopener">${esc(a)} ↗</a>`};
+const fmt=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})};
+const hit=(d,si)=>d.slots[si][2].some((_,oi)=>checks[`${d.id}-${si}-${oi}`]);
+const dayHits=d=>d.slots.filter((_,si)=>hit(d,si)).length;
+let day='d1',checks={},photos={},db=null,assets=null,writing={},busy={},lbId=null,lbI=0,lbDel=false;
+const NM={};[['Ga Đà Lạt','1 Quang Trung'],['Dinh III Bảo Đại','1 Triệu Việt Vương'],['Chợ Đà Lạt + cầu sang khu Hòa Bình','Nguyễn Thị Minh Khai']].forEach((o,i)=>NM['ao-'+i]={n:o[0],a:o[1],s:'Áo dài'});D.forEach(d=>d.slots.forEach((s,si)=>s[2].forEach((o,oi)=>NM[`${d.id}-${si}-${oi}`]={n:o[0],a:o[1],s:s[1]})));
+const src=p=>(typeof p.url==='string'&&(p.url.startsWith('https://')||p.url.startsWith('/_blob/')))?p.url:'/_blob/'+encodeURIComponent(p.asset);
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const phRow=id=>{const ps=photos[id]||[];return `<div class="ph">${(busy[id]&&prev[id]||[]).map(u=>`<span class="th pv"><img src="${esc(u)}" alt=""></span>`).join('')}${ps.map((p,i)=>`<button class="th" data-cid="${esc(id)}" data-i="${i}" aria-label="Xem ảnh"><img src="${esc(src(p))}" alt="" loading="lazy"></button>`).join('')}</div><div class="pha">${assets?`<label class="pb">${CAM}Chụp<input type="file" accept="image/*" capture="environment" data-up="${esc(id)}"></label><label class="pb">+ Thư viện<input type="file" accept="image/*" multiple data-up="${esc(id)}"></label>`:''}${busy[id]?`<span class="busy">${esc(busy[id])}</span>`:''}</div>`};
+const nPhotos=()=>Object.values(photos).reduce((n,a)=>n+a.length,0);
+const typing=()=>{const a=document.activeElement;return !!(a&&((a.dataset&&a.dataset.note)||(a.closest&&a.closest('.ef,.mf,.eef'))||a.id==='post'))};
+let prev={};
+function seal(c){const d=new Date(c.at),ok=!isNaN(d),p=n=>String(n).padStart(2,'0');const tm=ok?`${p(d.getHours())}:${p(d.getMinutes())}`:'',dt=ok?`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`:'';
+  return `<svg class="seal" viewBox="0 0 100 100" aria-label="Đã check-in ${esc(tm)} ${esc(dt)}"><g filter="url(#grunge)" fill="currentColor"><use href="#sealEdge"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="50" cy="50" r="27.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+  <text font-size="6.3" font-weight="800" font-family="Inter,Arial,sans-serif"><textPath href="#sealRing" startOffset="1" textLength="204" lengthAdjust="spacing">ĐÃ CHECK-IN ★ ĐÀ LẠT ★ ĐÃ CHECK-IN ★ ĐÀ LẠT ★</textPath></text>
+  <g transform="rotate(-8 50 50)"><text x="50" y="40" text-anchor="middle" font-size="10" font-weight="800" font-family="Inter,Arial,sans-serif">${esc(tm)}</text></g>
+  <g transform="rotate(-8 50 50)"><rect x="3" y="43" width="94" height="15" rx="1.5"/><text x="50" y="54.4" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff" letter-spacing=".4" font-family="Inter,Arial,sans-serif">CHECK-IN</text></g>
+  <g transform="rotate(-8 50 50)"><text x="50" y="69.5" text-anchor="middle" font-size="7" font-weight="800" font-family="Inter,Arial,sans-serif">${esc(dt)}</text></g></g></svg>`}
+let expenses=[],members=[],pend=false,banks={},editKey=null;
+const APPS=[['','Không mở app'],['com.mservice.momotransfer','MoMo'],['com.VCB','Vietcombank'],['com.mbmobile','MB Bank'],['vn.com.techcombank.bb.app','Techcombank'],['com.vnpay.bidv','BIDV'],['com.vietinbank.ipay','VietinBank iPay']];
+let payApp='';try{payApp=localStorage.getItem('dl-payapp')||''}catch(e){}
+const appName=()=>(APPS.find(a=>a[0]===payApp)||APPS[0])[1];
+const appLink=()=>`intent://#Intent;package=${payApp};S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+payApp)};end`;
+const payBtn=()=>payApp?`<a class="payapp" href="${esc(appLink())}" target="_blank" rel="noopener">Mở ${esc(appName())} ↗</a>`:'';
+const editForm=e=>`<form class="eef" data-k="${esc(e.key)}"><input name="a" inputmode="decimal" value="${esc(String(e.amount))}" aria-label="Số tiền" autocomplete="off">${e.cid?'':`<input name="n" value="${esc(e.note||'')}" placeholder="Nội dung" maxlength="80" aria-label="Nội dung">`}<select name="p" aria-label="Ai trả">${payerOpts(e.payer)}</select><button>Lưu</button><button type="button" class="mx" data-ec="1">Huỷ</button></form>`;
+const BANKS=[['970436','Vietcombank'],['970415','VietinBank'],['970418','BIDV'],['970405','Agribank'],['970407','Techcombank'],['970422','MB Bank'],['970416','ACB'],['970432','VPBank'],['970423','TPBank'],['970403','Sacombank'],['970441','VIB'],['970437','HDBank'],['970443','SHB'],['970426','MSB'],['970448','OCB'],['970440','SeABank'],['970431','Eximbank'],['970449','LPBank'],['970428','Nam A Bank']];
+const bankName=b=>(BANKS.find(x=>x[0]===b)||[,'Ngân hàng'])[1];
+const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+const crc16=s=>{let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')};
+const ascii=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9 ]/g,'').trim();
+const vietqr=(bin,acct,amount,msg)=>{let p=tlv('00','01')+tlv('01',amount?'12':'11')+tlv('38',tlv('00','A000000727')+tlv('01',tlv('00',bin)+tlv('01',acct))+tlv('02','QRIBFTTA'))+tlv('53','704')+(amount?tlv('54',String(Math.round(amount))):'')+tlv('58','VN');const m=ascii(msg).slice(0,25);if(m)p+=tlv('62',tlv('08',m));p+='6304';return p+crc16(p)};
+const vnd=n=>Math.round(n||0).toLocaleString('vi-VN')+'đ';
+const parseAmt=t=>{t=String(t||'').toLowerCase().replace(/\s/g,'');let m=1;if(/(k|nghìn|ngàn)$/.test(t)){m=1000;t=t.replace(/(k|nghìn|ngàn)$/,'')}else if(/(tr|triệu)$/.test(t)){m=1e6;t=t.replace(/(tr|triệu)$/,'')}
+  if(m>1)t=t.replace(',','.');else t=t.replace(/[.,]/g,'');const v=parseFloat(t);return isFinite(v)&&v>0?Math.round(v*m):0};
+const total=()=>expenses.reduce((n,e)=>n+(+e.amount||0),0);
+const placeName=cid=>{if(!cid)return '';const c=checks[cid]||{},m=NM[cid]||{};return c.name||m.n||''};
+const payerOpts=sel=>{let ms=members.length?[...members]:[me.value.trim()||'Mình'];if(sel&&!ms.includes(sel))ms.push(sel);const d=sel||((ms.includes(me.value.trim()))?me.value.trim():ms[0]);return ms.map(m=>`<option${m===d?' selected':''}>${esc(m)}</option>`).join('')};
+const expRow=id=>{const es=expenses.filter(e=>e.cid===id);return `<div class="exl">${es.map(e=>e.key===editKey?editForm(e):`<div class="exi"><b>${esc(vnd(e.amount))}</b><span>${esc(e.payer||'')} trả${e.note?' · '+esc(e.note):''}</span><button data-ex="${esc(e.key)}">Sửa</button><button data-dx="${esc(e.key)}">Xoá</button></div>`).join('')}<form class="ef" data-cid="${esc(id)}"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 120k)" aria-label="Số tiền" autocomplete="off"><select name="p" aria-label="Ai trả">${payerOpts()}</select><button>+ Chi phí</button></form></div>`};
+const VIEWS=['album','money','info','sum'];
+try{const h=location.hash.slice(1);if(VIEWS.includes(h)||D.some(d=>d.id===h))day=h}catch(e){}
+const me=$('#me');try{me.value=localStorage.getItem('dl-me')||''}catch(e){}
+me.addEventListener('change',()=>{try{localStorage.setItem('dl-me',me.value.trim())}catch(e){}});
+const status=(t,k)=>{$('#st').textContent=t;$('#sync').className='sync'+(k?' '+k:'')};
+
+function renderTabs(){$('#tabs').innerHTML=D.map(d=>`<button role="tab" data-d="${d.id}" aria-selected="${d.id===day}"><b>${esc(d.tab)}</b><span>${esc(d.date)} · ${dayHits(d)}/${d.slots.length}</span></button>`).join('')+`<button role="tab" data-d="album" aria-selected="${day==='album'}"><b>Album</b><span>${nPhotos()} ảnh</span></button>`+`<button role="tab" data-d="money" aria-selected="${day==='money'}"><b>Chi tiêu</b><span>${esc(vnd(total()))}</span></button>`+`<button role="tab" data-d="info" aria-selected="${day==='info'}"><b>Thông tin</b><span>Thời tiết · SĐT</span></button>`+`<button role="tab" data-d="sum" aria-selected="${day==='sum'}"><b>Tổng kết</b><span>Sau chuyến đi</span></button>`}
+const AD=new Set(['Cafe Tùng','Chùa Tàu + ya ua Quán 48','Chùa Linh Phước','Chùa Linh Sơn','Trần Hưng Đạo → Hồ Tùng Mậu → Cô Giang','Dốc Sương Nguyệt Ánh','Đường Trần Phú','Hồ Xuân Hương + Quảng trường Lâm Viên','Đồi chè Cầu Đất','Chợ Đà Lạt','Ga Đà Lạt','Dinh III Bảo Đại','Chợ Đà Lạt + cầu sang khu Hòa Bình']);
+const AOX=[['Ga Đà Lạt','1 Quang Trung · vé 50k · 7h–17h'],['Dinh III Bảo Đại','1 Triệu Việt Vương · có vé vào cổng'],['Chợ Đà Lạt + cầu sang khu Hòa Bình','Nguyễn Thị Minh Khai · miễn phí']];
+Q['Ga Đà Lạt']='Ga Đà Lạt, 1 Quang Trung, Đà Lạt';Q['Dinh III Bảo Đại']='Dinh III Bảo Đại, Triệu Việt Vương, Đà Lạt';Q['Chợ Đà Lạt + cầu sang khu Hòa Bình']=[['Chợ Đà Lạt','Chợ Đà Lạt'],['Cầu sang khu Hòa Bình','Khu Hòa Bình, Đà Lạt']];
+function optRow(id,o,tag,sname){const c=checks[id];
+    return `<div class="opt${c?' done':''}${AD.has(o[0])?' isao':''}">${tag}<div class="inf">${c?seal(c):''}<div class="nm">${esc(o[0])}${AD.has(o[0])?'<span class="ao">Áo dài</span>':''}</div><div class="ad">${adr(o[0],o[1])}</div></div>${c?`<button class="ck" data-id="${id}">Bỏ dấu</button>`:assets?`<label class="ck">${CAM}Check-in<input type="file" accept="image/*" capture="environment" multiple data-ci="${id}" data-n="${esc(o[0])}" data-a="${esc(o[1])}" data-s="${esc(sname)}" aria-label="Chụp ảnh để check-in ${esc(o[0])}"></label>`:`<button class="ck nope" type="button">${CAM}Check-in</button>`}${c||photos[id]||busy[id]?phRow(id):''}${c?`<div class="stamp">${c.who?`<span>Check-in bởi ${esc(c.who)}</span>`:''}<textarea data-note="${id}" placeholder="Ghi chú: ngon không, đông không, giá bao nhiêu…" maxlength="300">${esc(c.note||'')}</textarea></div>`:''}${c?expRow(id):''}</div>`;}
+let OPEN=new Set();try{OPEN=new Set(JSON.parse(localStorage.getItem('dl-open')||'[]'))}catch(e){}
+const cardHead=(k,t,lab,opts)=>{const done=opts.filter(([id])=>checks[id]).map(x=>x[1]);const np=opts.reduce((n,[id])=>n+((photos[id]||[]).length),0);const o=OPEN.has(k);
+  const sum=done.length?`Đã đến: ${esc(done.join(', '))}${np?` · ${np} ảnh`:''}`:opts.length>1?`${opts.length} lựa chọn · A: ${esc(opts[0][1])}`:esc(opts[0][1]);
+  return `<div class="card${o?' open':''}"><button type="button" class="ch" data-tg="${esc(k)}" aria-expanded="${o}"><span class="t">${t}</span><span class="hd"><span class="k">${lab}</span><span class="sm${done.length?' ok':''}">${sum}</span></span><span class="chev" aria-hidden="true"></span></button><div class="cb">`};
+function aoBlock(){const h=AOX.some((_,i)=>checks['ao-'+i]);return `<div class="slot${h?' hit':''}"><span class="dot"></span>${cardHead('ao','+','Thêm điểm chụp áo dài (cân nhắc)',AOX.map((o,i)=>['ao-'+i,o[0]]))}${AOX.map((o,i)=>optRow('ao-'+i,o,`<span class="tag">${i+1}</span>`,'Áo dài')).join('')}</div></div></div>`}
+const HOTEL='Adalia Villa & Hotel, 80/11 Trịnh Hoài Đức, Đà Lạt';
+const N={d1:{'-1':[['23:22 T7 12/12','Xe Phương Trang rời Bến xe An Sương — có mặt trước 22:50',0],['5:30–7:22','Tới Bến xe Đà Lạt, 1 Tô Hiến Thành (xe đêm hay tới sớm) → taxi về khách sạn gửi đồ',1]],4:[['12:30','Về khách sạn nghỉ, nhận phòng, thay áo dài',1]],6:[['16:00','Về khách sạn thay lại đồ buổi sáng',1]],9:[['20:00','Về khách sạn, ngủ sớm',1]]},
+d2:{'-1':[['4:50','Rời khách sạn – mặc ấm: giữ nhiệt, áo len, áo phao, khăn',1]],1:[['9:30','Về khách sạn ngủ bù đến 13:00',1]],6:[['21:00','Về khách sạn nghỉ',1]]},
+d3:{'-1':[['7:00','Thức dậy, dọn sẵn đồ',0]],2:[['11:00','Về khách sạn tắm rửa, thay đồ, dọn hành lý',1],['11:40','Trả phòng, taxi ra Bến xe Đà Lạt (1 Tô Hiến Thành) — có mặt trước 12:00, xe chạy 12:32',1]]}};
+const HSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>';
+const nt=(d,i)=>((N[d]||{})[i]||[]).map(([t,x,h])=>`<div class="note"><span class="ndot"></span>${HSVG}<span><b>${esc(t)}</b> ${esc(x)}</span>${h?`<a href="${gm(HOTEL)}" target="_blank" rel="noopener">Adalia ↗</a>`:''}</div>`).join('');
+function renderList(){
+  const al=day==='album',mo=day==='money',inf=day==='info',su=day==='sum',sp=al||mo||inf||su;$('#album').hidden=!al;$('#money').hidden=!mo;$('#info').hidden=!inf;$('#sum').hidden=!su;$('#list').hidden=sp;$('.dayhead').hidden=sp;$('.extra').hidden=sp;
+  if(al){renderAlbum();return}if(mo){renderMoney();return}if(inf){renderInfo();return}if(su){renderSum();return}
+  const d=D.find(x=>x.id===day);
+  $('#dh').textContent=d.tab+' — '+d.date;$('#dp').textContent=d.area;
+  $('#list').innerHTML=d.slots.map((s,si)=>(si===0?nt(d.id,-1):'')+(()=>{const solo=s[2].length===1;return `<div class="slot${hit(d,si)?' hit':''}${solo?' solo':''}"><span class="dot"></span>${cardHead(`${d.id}-${si}`,esc(s[0]),esc(s[1]),s[2].map((o,oi)=>[`${d.id}-${si}-${oi}`,o[0]]))}${s[2].map((o,oi)=>{
+    const id=`${d.id}-${si}-${oi}`,c=checks[id];
+    return optRow(id,o,solo?'':`<span class="tag ${L[oi]}">${L[oi]}</span>`,s[1]);
+  }).join('')}</div></div></div>`})()+nt(d.id,si)).join('')+(d.id==='d1'?aoBlock():'');
+}
+function renderExtra(){
+  const xs=Object.entries(checks).filter(([k])=>k.startsWith('x-')).sort((a,b)=>String(a[1].at).localeCompare(String(b[1].at)));
+  $('#xl').innerHTML=xs.map(([id,c])=>`<div class="opt done"><div class="inf">${seal(c)}<div class="nm">${esc(c.name)}</div><div class="ad">${esc(c.addr||'')}${c.addr?' · ':''}${esc(fmt(c.at))}${c.who?' · '+esc(c.who):''}</div></div><button class="ck" data-id="${id}">Xoá</button>${phRow(id)}${expRow(id)}</div>`).join('');
+}
+function renderAlbum(){
+  const ids=Object.keys(photos).filter(k=>photos[k].length).sort((a,b)=>String(photos[a][0].at).localeCompare(String(photos[b][0].at)));
+  $('#album').innerHTML=ids.length?ids.map(id=>{const c=checks[id]||{},m=NM[id]||{},ps=photos[id],slot=m.s||c.slot||'',whos=[...new Set(ps.map(p=>p.who).filter(Boolean))];
+    return `<div class="pl"><h3>${esc(c.name||m.n||'Điểm ngoài lịch')}</h3><div class="meta">${esc(slot)}${slot?' · ':''}${ps.length} ảnh${whos.length?' · '+esc(whos.join(', ')):''}</div><div class="grid">${ps.map((p,i)=>`<button data-cid="${esc(id)}" data-i="${i}" aria-label="Xem ảnh"><img src="${esc(src(p))}" alt="" loading="lazy"></button>`).join('')}</div></div>`}).join('')
+   :'<div class="empty">Chưa có ảnh nào. Check-in một điểm rồi bấm “Chụp” để bắt đầu album.</div>';
+}
+function renderStats(){
+  const visited=D.reduce((n,d)=>n+dayHits(d),0),extra=Object.keys(checks).filter(k=>k.startsWith('x-')||k.startsWith('ao-')).length;
+  const R=46,C=2*Math.PI*R,G=5,avail=360-G*D.length,col=[['#f2a24a','#e0662b'],['#f7a8c4','#e2457a'],['#5b9cf0','#2b5fb3']];let a=-90+G/2,arcs='',defs='';
+  D.forEach((d,k)=>{const span=avail*d.slots.length/TOTAL,done=span*dayHits(d)/d.slots.length,L=x=>C*x/360;
+    defs+=`<linearGradient id="rg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col[k][0]}"/><stop offset="1" stop-color="${col[k][1]}"/></linearGradient>`;
+    arcs+=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="15" stroke-dasharray="${L(span)} ${C}" transform="rotate(${a} 60 60)"/>`;
+    if(done>0)arcs+=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="url(#rg${k})" stroke-width="15" stroke-dasharray="${L(done)} ${C}" transform="rotate(${a} 60 60)" style="transition:stroke-dasharray .6s"/>`;
+    a+=span+G});
+  const pct=Math.round(100*visited/TOTAL);const mp=document.getElementById('mp');if(mp)mp.textContent=`${visited}/${TOTAL} · ${pct}%`;
+  $('#ringsvg').innerHTML=`<defs>${defs}</defs><circle cx="60" cy="60" r="58" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".8" stroke-dasharray="2 2.5"/>${arcs}<circle cx="60" cy="60" r="36.5" fill="#fff"/><circle cx="60" cy="60" r="33" fill="none" stroke="#e9eeea" stroke-width="1"/>
+   <text x="60" y="61" text-anchor="middle" font-weight="800" fill="#1d4f8f" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" letter-spacing="-.5"><tspan font-size="20">${visited}</tspan><tspan font-size="11" fill="#7a8a9e" dx="1">/${TOTAL}</tspan></text>
+   <g fill="#2e9d5b"><path d="M45.5 74 l4-5 4 5 h-2.2 v3 h-3.6 v-3z"/><text x="57" y="77.2" font-size="10.5" font-weight="800" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif">${pct}%</text></g>`;
+  $('#ringsvg').setAttribute('aria-label',`Đã đến ${visited} trên ${TOTAL} khung giờ${extra?`, thêm ${extra} điểm`:''}, ${pct}%`);
+}
+function settle(){const bal={};const add=(m,v)=>{if(!m)return;bal[m]=(bal[m]||0)+v};members.forEach(m=>add(m,0));
+  for(const e of expenses){const a=+e.amount||0;const f=(Array.isArray(e.for)&&e.for.length?e.for:members.length?members:[e.payer]);add(e.payer,a);f.forEach(m=>add(m,-a/f.length))}
+  const cr=[],db_=[];for(const[m,v]of Object.entries(bal)){if(v>499)cr.push([m,v]);else if(v<-499)db_.push([m,-v])}cr.sort((a,b)=>b[1]-a[1]);db_.sort((a,b)=>b[1]-a[1]);
+  const t=[];let i=0,j=0;while(i<db_.length&&j<cr.length){const x=Math.min(db_[i][1],cr[j][1]);t.push([db_[i][0],cr[j][0],Math.round(x/1000)*1000]);db_[i][1]-=x;cr[j][1]-=x;if(db_[i][1]<500)i++;if(cr[j][1]<500)j++}
+  return {bal,t:t.filter(x=>x[2]>0)}}
+function renderMoney(){const T=total(),n=members.length,{bal,t}=settle();
+  const paid={};expenses.forEach(e=>{paid[e.payer]=(paid[e.payer]||0)+(+e.amount||0)});
+  const list=[...expenses].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $('#money').innerHTML=`<div class="mc"><div class="big"><div><b>${esc(vnd(T))}</b><span>Tổng chi cả chuyến</span></div><div><b>${n?esc(vnd(T/n)):'—'}</b><span>${n?`Trung bình mỗi người (${n} người)`:'Nhập thành viên để chia'}</span></div><div><b>${expenses.length}</b><span>Khoản chi</span></div></div></div>
+  <div class="mc"><h3>Thành viên nhóm</h3><form class="mf" id="mem"><div class="rw"><input name="m" value="${esc(members.join(', '))}" placeholder="Quý, An, Bình…" aria-label="Thành viên, cách nhau bằng dấu phẩy"><button class="go">Lưu</button></div></form><p class="hint">Gõ tên cách nhau bằng dấu phẩy. Khoản chi mới sẽ chia đều cho những người này.</p></div>
+  <div class="mc"><h3>Tài khoản nhận tiền</h3>${Object.entries(banks).map(([m,v])=>`<div class="tr"><span>${esc(m)} · ${esc(bankName(v.bin))} · ••••${esc(String(v.acct).slice(-4))}</span><button class="mx" data-bx="${esc(m)}">Xoá</button></div>`).join('')}
+   <form class="mf" id="bkf"><div class="rw"><select name="w" aria-label="Của ai">${payerOpts()}</select><select name="b" aria-label="Ngân hàng">${BANKS.map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join('')}</select></div><div class="rw"><input name="s" inputmode="numeric" placeholder="Số tài khoản" autocomplete="off" maxlength="19"><button class="go">Lưu</button></div></form>
+   <p class="hint">Mỗi người tự lưu tài khoản của mình, để ở mục "Ai trả ai" hiện mã QR chuyển đúng số tiền.</p></div>
+  <div class="mc"><h3>Ai trả ai</h3>${t.length?t.map(([a,b,v],i)=>`<div class="tr"><span>${esc(a)} → ${esc(b)}</span><span><b>${esc(vnd(v))}</b>${banks[b]?`<button class="qrb" data-qi="${i}">QR</button>`:''}</span></div>`).join(''):'<p class="hint">Chưa có ai nợ ai.</p>'}
+   ${Object.keys(bal).length?`<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Chi tiết từng người</summary>${Object.entries(bal).map(([m,v])=>`<div class="tr"><span>${esc(m)} · đã trả ${esc(vnd(paid[m]||0))}</span><b class="${v>=0?'pos':'neg'}">${v>=0?'+':'−'}${esc(vnd(Math.abs(v)))}</b></div>`).join('')}</details>`:''}</div>
+  <div class="mc"><h3>Thêm khoản chung</h3><form class="mf" id="mfa"><div class="rw"><input name="n" placeholder="Nội dung (xe khách, khách sạn, xăng…)" maxlength="80"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 1.2tr, 350k)" autocomplete="off"></div><div class="rw"><select name="p" aria-label="Ai trả">${payerOpts()}</select></div>
+   ${n?`<div class="chk" role="group" aria-label="Chia cho">${members.map(m=>`<label><input type="checkbox" name="f" value="${esc(m)}" checked>${esc(m)}</label>`).join('')}</div>`:''}<button class="go">Thêm khoản chi</button></form></div>
+  <div class="mc"><h3>Tất cả khoản chi</h3>${list.length?list.map(e=>e.key===editKey?`<div class="tr" style="display:block">${editForm(e)}</div>`:`<div class="tr"><span>${esc(e.note||placeName(e.cid)||'Khoản chi')}${e.cid&&e.note?' · '+esc(placeName(e.cid)):''}<br><small class="hint">${esc(e.payer||'')} trả · chia ${Array.isArray(e.for)&&e.for.length?e.for.length:n||1} người · ${esc(fmt(e.at))}</small></span><span style="text-align:right"><b>${esc(vnd(e.amount))}</b><br><button class="mx" data-ex="${esc(e.key)}">Sửa</button><button class="mx" data-dx="${esc(e.key)}">Xoá</button></span></div>`).join(''):'<p class="hint">Chưa có khoản chi nào. Nhập ngay dưới mỗi điểm đã check-in, hoặc thêm khoản chung ở trên.</p>'}</div>`}
+async function addExp(v){if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return false}try{await db.doc('expenses/e-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)).set(v);status('Đã ghi chi phí '+vnd(v.amount),'ok');return true}catch(x){status('Chưa lưu được chi phí (cần quyền chỉnh sửa).','err');return false}}
+document.addEventListener('submit',async e=>{const f=e.target;
+  if(f.classList.contains('ef')){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 120k hoặc 120000.','err');return}
+    let copied=false;try{navigator.clipboard.writeText(String(a)).then(()=>{copied=true},()=>{})}catch(x){}
+    const ok=await addExp({cid:f.dataset.cid,amount:a,payer:f.p.value,for:[...members],note:'',at:new Date().toISOString(),by:me.value.trim()});if(ok){f.a.value='';f.a.blur();if(copied)status(`Đã ghi và chép ${vnd(a)}. Mở app ngân hàng/MoMo → quét QR quán → dán số tiền.`,'ok')}renderAll();return}
+  if(f.id==='mfa'){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 350k hoặc 1.2tr.','err');return}
+    const fo=[...f.querySelectorAll('input[name=f]:checked')].map(x=>x.value);if(members.length&&!fo.length){status('Chọn ít nhất 1 người để chia.','err');return}
+    const ok=await addExp({cid:'',amount:a,payer:f.p.value,for:fo,note:f.n.value.trim(),at:new Date().toISOString(),by:me.value.trim()});if(ok)document.activeElement&&document.activeElement.blur();renderAll();return}
+  if(f.classList.contains('eef')){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 120k.','err');return}
+    const v={amount:a,payer:f.p.value};if(f.n)v.note=f.n.value.trim();
+    try{await db.doc('expenses/'+f.dataset.k).update(v);status('Đã sửa thành '+vnd(a),'ok');editKey=null}catch(x){status('Chưa sửa được (cần quyền chỉnh sửa).','err')}document.activeElement&&document.activeElement.blur();renderAll();return}
+  if(f.id==='ctf'){e.preventDefault();const n=f.n.value.trim(),ph=f.p.value.trim();if(!n||!/\d{3,}/.test(ph)){status('Nhập tên và số điện thoại.','err');return}
+    if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return}try{await db.doc('contacts/c-'+Date.now()).set({name:n,phone:ph,note:'',at:new Date().toISOString()});status('Đã thêm số '+n,'ok')}catch(x){status('Chưa lưu được (cần quyền chỉnh sửa).','err')}document.activeElement&&document.activeElement.blur();renderAll();return}
+  if(f.id==='bkf'){e.preventDefault();const acct=f.s.value.replace(/\D/g,'');if(acct.length<6){status('Số tài khoản chưa đúng.','err');return}
+    if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return}try{await db.doc('banks/'+encodeURIComponent(f.w.value)).set({who:f.w.value,bin:f.b.value,acct});status('Đã lưu tài khoản của '+f.w.value,'ok');f.s.value=''}catch(x){status('Chưa lưu được (cần quyền chỉnh sửa).','err')}document.activeElement&&document.activeElement.blur();renderAll();return}
+  if(f.id==='mem'){e.preventDefault();const ms=[...new Set(f.m.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,20);
+    if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return}try{await db.doc('settings/group').set({members:ms});members=ms;status('Đã lưu thành viên','ok')}catch(x){status('Chưa lưu được (cần quyền chỉnh sửa).','err')}document.activeElement&&document.activeElement.blur();renderAll()}});
+let dxArm=null,qrText='',tq=null;
+function showTq(ti,i){const t=tickets[ti];const qs=(t&&t.qrs)||[];if(!qs.length)return;i=(i+qs.length)%qs.length;tq=[ti,i];const q=qs[i];let svg='';
+  try{const g=qrcode(0,'M');g.addData(String(q.data));g.make();svg=g.createSvgTag(8,2)}catch(e){svg='<p>Không tạo được mã.</p>'}
+  $('#qrc').innerHTML=`<h3>Ghế ${esc(q.seat||'')}</h3><p>${esc(t.depart||'')} · ${esc(t.from||'')}</p>${svg}<p style="font-size:12px;word-break:break-all">${esc(q.data)}</p><div class="dots">${qs.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><p>Vuốt ngang để đổi vé · Tăng độ sáng màn hình khi quét</p><div class="row2">${qs.length>1?'<button id="tqp">‹ Vé trước</button><button id="tqn">Vé sau ›</button>':''}<button class="pri" id="qcl">Đóng</button></div>`;
+  $('#qro').classList.add('white');$('#qro').hidden=false;wake()}
+let wl=null;async function wake(){try{if(!wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
+function unwake(){try{wl&&wl.release()}catch(e){}wl=null}
+let sx=null,sy=null;
+$('#qro').addEventListener('touchstart',e=>{if(!tq)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#qro').addEventListener('touchend',e=>{if(!tq||sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))showTq(tq[0],tq[1]+(dx<0?1:-1))},{passive:true});
+function showQr(i){const {t}=settle();const x=t[i];if(!x)return;const [a,b,v]=x,bk=banks[b];if(!bk)return;const msg='DALAT '+a;let svg='';
+  try{const q=qrcode(0,'M');q.addData(vietqr(bk.bin,bk.acct,v,msg));q.make();svg=q.createSvgTag(6,2)}catch(e){svg='<p>Không tạo được mã QR.</p>'}
+  tq=null;$('#qro').classList.remove('white');qrText=bk.acct;$('#qrc').innerHTML=`<h3>${esc(a)} chuyển cho ${esc(b)}</h3><div class="amt">${esc(vnd(v))}</div>${svg}<p>${esc(bankName(bk.bin))} · ${esc(bk.acct)}</p><p>Nội dung: ${esc(ascii(msg))}</p><p>Mở app ngân hàng hoặc MoMo → Quét mã QR. Kiểm tra đúng tên người nhận trước khi chuyển.</p><div class="row2"><button id="qcp">Chép số TK</button><button class="pri" id="qcl">Đóng</button></div>`;
+  $('#qro').hidden=false;$('#qcl').focus()}
+document.addEventListener('click',async e=>{const q=e.target.closest('[data-qi]');if(q)return showQr(+q.dataset.qi);
+  const bq=e.target.closest('[data-tq]');if(bq)return showTq(+bq.dataset.tq,0);
+  if(e.target.id==='tqp'&&tq)return showTq(tq[0],tq[1]-1);if(e.target.id==='tqn'&&tq)return showTq(tq[0],tq[1]+1);
+  if(e.target.id==='qcl'||e.target.id==='qro'){$('#qro').hidden=true;tq=null;unwake();return}
+  if(e.target.id==='qcp'){try{await navigator.clipboard.writeText(qrText);e.target.textContent='Đã chép'}catch(x){e.target.textContent=qrText}return}
+  const bx=e.target.closest('[data-bx]');if(bx){const k=bx.dataset.bx;if(dxArm!=='b:'+k){dxArm='b:'+k;bx.textContent='Bấm lần nữa để xoá';return}dxArm=null;try{await db.doc('banks/'+encodeURIComponent(k)).delete();status('Đã xoá tài khoản','ok')}catch(x){status('Không xoá được.','err')}}});
+document.addEventListener('keydown',e=>{if($('#qro').hidden)return;if(e.key==='Escape'){$('#qro').hidden=true;tq=null;unwake()}if(tq&&e.key==='ArrowRight')showTq(tq[0],tq[1]+1);if(tq&&e.key==='ArrowLeft')showTq(tq[0],tq[1]-1)});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x){editKey=x.dataset.ex;renderAll();const f=document.querySelector('.eef input[name=a]');if(f){f.focus();f.select()}return}
+  if(e.target.closest('[data-ec]')){editKey=null;renderAll()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dx]');if(!b)return;const k=b.dataset.dx;
+  if(dxArm!==k){dxArm=k;b.textContent='Bấm lần nữa để xoá';setTimeout(()=>{if(dxArm===k)dxArm=null},4000);return}
+  dxArm=null;try{await db.doc('expenses/'+k).delete();status('Đã xoá khoản chi','ok')}catch(x){status('Không xoá được.','err')}});
+document.addEventListener('change',e=>{if(e.target.id==='paysel'){payApp=e.target.value;try{localStorage.setItem('dl-payapp',payApp)}catch(x){}renderAll()}});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pend&&!typing()){pend=false;renderAll()}},350)});
+const WXD=[['2026-12-13','15–23°','Mưa nhẹ'],['2026-12-14','14–22°','Mây nhiều, mưa nhẹ'],['2026-12-15','14–24°','Mưa nhẹ / mây']];
+const ICO={rain:'<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 20a6 6 0 1 1 3-11.2A7 7 0 0 1 25 12a5 5 0 0 1-1 9.9H9z" fill="rgba(255,255,255,.18)"/><path d="M12 25l-1 3M17 25l-1 3M22 25l-1 3" stroke="#9fd3ff"/></svg>',cloud:'<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2"><path d="M9 23a6 6 0 1 1 3-11.2A7 7 0 0 1 25 15a5 5 0 0 1-1 9.9H9z" fill="rgba(255,255,255,.18)"/></svg>'};
+function renderNow(){{const n0=new Date();const on=n0.getFullYear()===2026&&n0.getMonth()===11&&n0.getDate()>=13&&n0.getDate()<=15;const el=document.getElementById('now');if(el){el.style.cursor=on?'pointer':'default';on?el.setAttribute('role','button'):el.removeAttribute('role')}}const n=new Date(),p=x=>String(x).padStart(2,'0'),DN=['CN','T2','T3','T4','T5','T6','T7'];
+  const key=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;const start=new Date(2026,11,13),end=new Date(2026,11,15,23,59);
+  let tag='',w=null,wl='';const today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  const dep=new Date(2026,11,12,23,22);if(n<start){const dd=Math.round((new Date(2026,11,12)-today)/864e5);tag=n>=dep?'Đang trên xe':dd<=0?'Tối nay lên xe 23:22':dd===1?'Mai lên xe 23:22':`Còn ${dd} ngày lên xe`;w=WXD[0];wl='CN 13/12'}
+  else if(n<=end){const i=WXD.findIndex(x=>x[0]===key);tag=`Ngày ${i+1} ở Đà Lạt`;w=WXD[i];wl='Hôm nay'}
+  else tag='Đã về';
+  TIPS=[tag,...tipsFor(n)];
+  $('#now').innerHTML=`<div class="ck2">${p(n.getHours())}:${p(n.getMinutes())}</div><div class="dd">${DN[n.getDay()]}, ${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()}</div>${w?`<div class="wx2">${/mưa/i.test(w[2])?ICO.rain:ICO.cloud}<div><b>${esc(w[1])}</b><div>${esc(wl)} · ${esc(w[2])}</div></div></div>`:''}`}
+let TIPS=[],ti=0;
+function tipsFor(n){const h=n.getHours(),d=n.getDate(),m=n.getMonth(),L=[];
+  if(m===11&&d<=12){L.push('Có mặt Bến xe An Sương trước 22:50 tối T7','Tối T7 đường ra bến hay đông, đi sớm nhé','Sạc đầy pin dự phòng trước khi lên xe','Mang CCCD và bằng lái để thuê xe máy','Hẹn xe máy giao ở bến Đà Lạt 5:30–7:30','Gọi khách sạn hỏi gửi đồ sớm lúc 6–7h sáng','CN 13/12 có thể mưa nhẹ, mang áo mưa mỏng','Sáng 14/12 chỉ ~14°, nhớ giữ nhiệt + áo phao','Mang áo dài cho buổi chiều Ngày 1')}
+  else if(m===11&&d===13){L.push('Lẩu bò Ba Toa: đến 16:45 để có chỗ','Áo dài 14:30–16:00, rồi về KS thay đồ','Lên chùa ăn mặc kín đáo, nói nhỏ','Chợ đêm rất đông, giữ kỹ điện thoại, ví','Có thể mưa nhẹ, để áo mưa trong cốp xe','Ngủ sớm: mai 4:50 rời khách sạn săn mây')}
+  else if(m===11&&d===14){if(h<10)L.push('Mặc ấm: sáng sớm chỉ ~14°','Đường Cầu Đất có sương: chạy chậm, bật đèn');L.push('Hoàng hôn ~17:23, Hidden Land đóng cửa 18:30','Gọi hỏi Làng Vũ Thị trước: 093 839 58 04','Ngủ bù 9:30–13:00 để tối còn sức đi chơi')}
+  else if(m===11&&d===15){L.push('Xe về chạy 12:32 ở Bến xe Đà Lạt, có mặt trước 12:00','11:00 về khách sạn tắm rửa, 11:40 trả phòng ra bến','Tránh đồ sống, cay, nhiều dầu trước khi lên xe','Mua quà tiện đường lúc đi chơi, không cần đi riêng','Nhớ trả xe máy và chụp ảnh xe lúc trả')}
+  L.push('Ghi chi phí ngay khi trả tiền để chia cho dễ');return L}
+function showTip(){const el=document.getElementById('tip');if(!el||!TIPS.length)return;ti%=TIPS.length;const go=()=>{el.className='tip reset';el.textContent=TIPS[ti];if(ti===0)el.classList.add('first');void el.offsetWidth;el.classList.remove('reset');el.classList.add('on');ti++};if(el.classList.contains('on')){el.classList.add('out');setTimeout(go,300)}else go()}
+try{const io=new IntersectionObserver(([e])=>document.body.classList.toggle('compact',!e.isIntersecting),{rootMargin:'-40px 0px 0px 0px'});io.observe(document.querySelector('.hero h1'))}catch(e){}
+function jumpNow(){const n=new Date(),dd=n.getDate(),mo=n.getMonth(),y=n.getFullYear();
+  let di=0,pre=false;if(y===2026&&mo===11&&dd>=13&&dd<=15)di=dd-13;else return;
+  const d=D[di],mins=n.getHours()*60+n.getMinutes(),tm=t=>{const m=/(\d{1,2}):(\d{2})/.exec(t);return m?(+m[1])*60+(+m[2]):0};
+  let si=0;if(pre){si=Math.max(0,d.slots.findIndex((_,i)=>!hit(d,i)))}else d.slots.forEach((s,i)=>{if(tm(s[0])<=mins)si=i});
+  day=d.id;try{history.replaceState(null,'','#'+day)}catch(x){}const k=`${d.id}-${si}`;OPEN.add(k);try{localStorage.setItem('dl-open',JSON.stringify([...OPEN]))}catch(x){}
+  renderAll();requestAnimationFrame(()=>{const el=document.querySelector(`[data-tg="${k}"]`);if(el){const sl=el.closest('.slot');sl.scrollIntoView({behavior:'smooth',block:'start'});sl.classList.add('flash');setTimeout(()=>sl.classList.remove('flash'),1600)}})}
+$('#now').addEventListener('click',jumpNow);$('#now').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpNow()}});
+renderNow();showTip();setInterval(()=>{renderNow();showTip()},5000);
+const WX=[['CN 13/12','15–23°','Mưa nhẹ, khả năng mưa cao'],['T2 14/12','14–22°','Mây nhiều, có thể mưa nhẹ'],['T3 15/12','14–24°','Mưa nhẹ hoặc mây rải rác']];
+const PH=[['Hidden Land','0921 297 299','Hoàng hôn Ngày 2'],['Miền Du Mục','0886 843 460','Plan B hoàng hôn'],['Làng Vũ Thị','093 839 58 04','Gọi hỏi trước khi đi tối Ngày 2'],['Công an','113','Khẩn cấp'],['Cứu hỏa','114','Khẩn cấp'],['Cấp cứu','115','Khẩn cấp']];
+let contacts=[],tickets=[];
+const tkCard=t=>`<div class="tk"><div class="tkh"><b>${esc(t.dir||'')}</b><span>${esc(t.company||'')}</span></div>
+ <div class="tkr"><div><small>Đi</small><b>${esc(t.depart||'')}</b><span>${esc(t.from||'')}</span><small>${esc(t.fromAddr||'')}</small></div><div><small>Đến (dự kiến)</small><b>${esc(t.arrive||'')}</b><span>${esc(t.to||'')}</span><small>${esc(t.toAddr||'')}</small></div></div>
+ <div class="tkr2"><div><small>Ghế</small><b>${esc((t.seats||[]).join(' · '))}</b></div><div><small>Mã đặt chỗ</small><b class="tkc">${esc(t.code||'')}</b></div>${t.total?`<div><small>Tổng tiền</small><b>${esc(vnd(t.total))}</b></div>`:''}</div>
+ ${t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}${(t.qrs||[]).length?`<button class="bqr" data-tq="${tickets.indexOf(t)}">Mã QR lên xe (${t.qrs.length} vé)</button>`:''}<div class="rw2"><button class="mx" data-tcp="${esc(t.code||'')}">Chép mã đặt chỗ</button><a class="mx" href="${gm((t.from||'')+', '+(t.fromAddr||''))}" target="_blank" rel="noopener">Xem vị trí bến ↗</a></div></div>`;
+const telRow=(n,num,note,key)=>`<div class="ph2"><span>${esc(n)}<small>${esc(num)}${note?' · '+esc(note):''}</small></span><a href="tel:${esc(String(num).replace(/[^\d+]/g,''))}">Gọi</a>${key?`<button class="mx" data-cx="${esc(key)}">Xoá</button>`:''}</div>`;
+function renderInfo(){$('#info').innerHTML=`<div class="mc"><h3>Vé xe</h3>${tickets.length?tickets.map(tkCard).join(''):'<p class="hint">Chưa có vé, hoặc bạn chưa được mời quyền chỉnh sửa nên không xem được.</p>'}${tickets.some(t=>/về/i.test(t.dir||''))?'':'<p class="hint">Chiều về: chờ thêm vé.</p>'}</div>
+  <div class="mc"><h3>Thời tiết dự báo</h3><div class="wx">${WX.map(([d,t,x])=>`<div><b>${esc(d)}</b><span class="tp">${esc(t)}</span><small>${esc(x)}</small></div>`).join('')}</div>
+  <p class="hint">Dự báo lấy ngày 9/12, càng gần ngày đi càng chính xác. Mặt trời mọc khoảng 5:57, lặn khoảng 17:23. Mang áo mưa mỏng. Xem bản mới nhất: <a href="https://thoitiet.vn/lam-dong/da-lat/7-ngay-toi" target="_blank" rel="noopener">thoitiet.vn</a></p></div>
+  <div class="mc"><h3>Số điện thoại</h3>${PH.map(x=>telRow(x[0],x[1],x[2])).join('')}${contacts.map(c=>telRow(c.name,c.phone,c.note,c.key)).join('')}
+  <form class="mf" id="ctf" style="margin-top:12px"><div class="rw"><input name="n" placeholder="Tên (khách sạn, nhà xe…)" maxlength="40"><input name="p" inputmode="tel" placeholder="Số điện thoại" maxlength="20"><button class="go">Thêm</button></div></form>
+  <p class="hint">Nút "Gọi" có thể không mở được trong một số máy; khi đó nhấn giữ số để chép. Nhớ thêm số khách sạn Adalia và nhà xe.</p></div>`}
+function renderSum(){const vis=D.map(d=>({d,items:d.slots.flatMap((s,si)=>s[2].map((o,oi)=>[`${d.id}-${si}-${oi}`,o[0],s[0],s[1]])).filter(([id])=>checks[id])}));
+  const extra=Object.entries(checks).filter(([k])=>k.startsWith('x-')||k.startsWith('ao-')).map(([k,c])=>[k,c.name,'',c.slot||'Thêm']);
+  const all=[...vis.flatMap(v=>v.items),...extra],T=total(),n=members.length,np=nPhotos();
+  const best=all.filter(([id])=>(photos[id]||[]).length);
+  const post=`Đà Lạt 3N2Đ (13–15/12) 🌸\nĐã đi ${all.length} điểm · ${np} tấm ảnh${n?` · ${n} người`:''}\n`+vis.map(v=>v.items.length?`\n${v.d.tab} (${v.d.date}): `+v.items.map(i=>i[1]).join(', '):'').join('')+(extra.length?`\nThêm: `+extra.map(i=>i[1]).join(', '):'')+(T?`\n\nTổng chi: ${vnd(T)}${n?` (~${vnd(T/n)}/người)`:''}`:'');
+  $('#sum').innerHTML=`<div class="mc"><div class="big"><div><b>${all.length}</b><span>Điểm đã đến</span></div><div><b>${np}</b><span>Tấm ảnh</span></div><div><b>${esc(vnd(T))}</b><span>Tổng chi</span></div><div><b>${n?esc(vnd(T/n)):'—'}</b><span>Mỗi người</span></div></div></div>
+  <div class="mc"><h3>Mỗi nơi một ảnh</h3>${best.length?`<div class="sg">${best.map(([id,name,t])=>`<figure><button class="th" style="width:100%;height:auto;border-radius:0" data-cid="${esc(id)}" data-i="0"><img src="${esc(src(photos[id][0]))}" alt="" loading="lazy"></button><figcaption>${esc(name)}${t?' · '+esc(t):''}</figcaption></figure>`).join('')}</div>`:'<p class="hint">Chưa có ảnh. Check-in kèm ảnh để tổng kết tự hiện ở đây.</p>'}</div>
+  <div class="mc"><h3>Bài đăng Facebook</h3><textarea class="post" id="post" aria-label="Nội dung bài đăng">${esc(post)}</textarea><div class="row2" style="margin-top:8px"><button class="go" id="cpp" style="background:var(--pine);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer">Chép nội dung</button></div><p class="hint">Sửa lại cho hợp rồi chép, đăng kèm ảnh tải từ tab Album.</p></div>`}
+document.addEventListener('click',async e=>{const tc=e.target.closest('[data-tcp]');if(tc){try{await navigator.clipboard.writeText(tc.dataset.tcp);tc.textContent='Đã chép'}catch(x){tc.textContent=tc.dataset.tcp}return}
+  if(e.target.id==='cpp'){try{await navigator.clipboard.writeText($('#post').value);e.target.textContent='Đã chép'}catch(x){$('#post').select();e.target.textContent='Nhấn giữ để chép'}return}
+  const cx=e.target.closest('[data-cx]');if(cx){const k=cx.dataset.cx;if(dxArm!=='c:'+k){dxArm='c:'+k;cx.textContent='Bấm lần nữa để xoá';return}dxArm=null;try{await db.doc('contacts/'+k).delete()}catch(x){status('Không xoá được.','err')}}});
+function renderAll(){renderTabs();renderList();renderExtra();renderStats()}
+
+document.addEventListener('click',e=>{const h=e.target.closest('[data-tg]');if(!h)return;const k=h.dataset.tg;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);try{localStorage.setItem('dl-open',JSON.stringify([...OPEN]))}catch(x){}
+  const c=h.closest('.card');c.classList.toggle('open',OPEN.has(k));h.setAttribute('aria-expanded',OPEN.has(k))});
+$('#aof').addEventListener('click',()=>{const on=document.body.classList.toggle('aoonly');$('#aof').setAttribute('aria-pressed',on)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d;try{history.replaceState(null,'','#'+day)}catch(x){}renderTabs();renderList()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)||D.some(d=>d.id===h)){day=h;renderTabs();renderList()}});
+
+async function toggle(b){
+  const id=b.dataset.id;if(writing[id])return;
+  if(!db){status('Chưa kết nối được sổ chung — tải lại trang.','err');return}
+  writing[id]=1;b.disabled=true;
+  try{
+    if(checks[id]){await db.doc('checkins/'+id).delete();delete checks[id]}
+    else{const v={name:b.dataset.n,addr:b.dataset.a,slot:b.dataset.s,day:id.slice(0,2),at:new Date().toISOString(),who:me.value.trim(),note:''};await db.doc('checkins/'+id).set(v);checks[id]=v}
+    status('Đã lưu vào sổ chung','ok');
+  }catch(e){status('Lưu chưa được, thử lại nhé.','err')}
+  writing[id]=0;renderAll();
+}
+document.addEventListener('click',e=>{if(e.target.closest('.nope'))return status(db?'Bạn cần được mời quyền chỉnh sửa để check-in.':'Nhập mã nhóm để check-in.','err');const b=e.target.closest('button.ck');if(b)return toggle(b);const t=e.target.closest('button[data-cid][data-i]');if(t)openLb(t.dataset.cid,+t.dataset.i)});
+
+async function shrink(f){try{let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image',resizeWidth:1280,resizeQuality:'medium'})}catch(x){bm=await createImageBitmap(f,{imageOrientation:'from-image'})}const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return b||f}catch(e){return f}}
+async function upPhotos(id,files){let ok=0;for(let i=0;i<files.length;i++){busy[id]=files.length>1?`Đang tải ảnh ${i+1}/${files.length}…`:'Đang tải ảnh lên…';renderAll();
+    try{const blob=await shrink(files[i]);const r=await assets.upload(blob);await db.doc('photos/'+id+'-'+Date.now()+'-'+i).set({cid:id,asset:r.id,url:r.url,who:me.value.trim(),at:new Date().toISOString()});ok++}catch(x){status('Có ảnh chưa tải lên được.','err')}}
+  delete busy[id];return ok}
+document.addEventListener('change',async e=>{const inp=e.target,cid=inp.dataset&&inp.dataset.ci;if(!cid)return;const files=[...inp.files];const meta={name:inp.dataset.n,addr:inp.dataset.a,slot:inp.dataset.s};inp.value='';
+  if(!files.length){status('Chưa có ảnh nên chưa check-in.','err');return}
+  if(!db||!assets){status('Bạn cần được mời quyền chỉnh sửa để check-in.','err');return}
+  if(writing[cid])return;writing[cid]=1;
+  const v={...meta,day:cid.split('-')[0],at:new Date().toISOString(),who:me.value.trim(),note:''};
+  checks[cid]=v;busy[cid]=files.length>1?`Đang tải ${files.length} ảnh lên…`:'Đang tải ảnh lên…';renderAll();
+  try{await db.doc('checkins/'+cid).set(v);status('Đã check-in · ảnh đang tải lên','ok')}catch(x){delete checks[cid];delete busy[cid];writing[cid]=0;status('Chưa check-in được, thử lại nhé.','err');renderAll();return}
+  writing[cid]=0;
+  const ok=await upPhotos(cid,files);
+  if(ok)status(`Đã lưu ${ok} ảnh`,'ok');else status('Ảnh chưa tải lên được (sóng yếu?). Bấm "Chụp" để thử lại.','err');
+  renderAll()});
+document.addEventListener('change',async e=>{const inp=e.target,id=inp.dataset&&inp.dataset.up;if(!id)return;const files=[...inp.files];inp.value='';if(!files.length)return;
+  if(!db||!assets){status('Bạn cần được mời quyền chỉnh sửa để tải ảnh.','err');return}
+  let ok=0;for(let i=0;i<files.length;i++){busy[id]=`Đang tải ${i+1}/${files.length}…`;renderAll();
+    try{const blob=await shrink(files[i]);const r=await assets.upload(blob);await db.doc('photos/'+id+'-'+Date.now()+'-'+i).set({cid:id,asset:r.id,url:r.url,who:me.value.trim(),at:new Date().toISOString()});ok++}catch(x){status('Có ảnh chưa tải lên được.','err')}}
+  delete busy[id];renderAll();if(ok)status(`Đã thêm ${ok} ảnh vào album`,'ok')});
+
+const lb=$('#lb');
+function openLb(id,i){lbId=id;lbI=i;lbDel=false;lb.hidden=false;showLb();$('#lbx').focus()}
+function showLb(){const ps=photos[lbId]||[];if(!ps.length){closeLb();return}lbI=(lbI+ps.length)%ps.length;const p=ps[lbI],c=checks[lbId]||{},m=NM[lbId]||{};
+  $('#lbi').src=src(p);$('#lbc').innerHTML=`<b>${esc(c.name||m.n||'Điểm ngoài lịch')}</b>${lbI+1}/${ps.length}${p.who?' · '+esc(p.who):''}${p.at?' · '+esc(fmt(p.at)):''}`;
+  $('#lbd').textContent='Xoá ảnh';$('#lbd').hidden=!assets;lbDel=false;$('#lbp').hidden=$('#lbn').hidden=ps.length<2}
+function closeLb(){lb.hidden=true;lbId=null}
+$('#lbx').addEventListener('click',closeLb);
+$('#lbp').addEventListener('click',()=>{lbI--;showLb()});$('#lbn').addEventListener('click',()=>{lbI++;showLb()});
+$('#lbd').addEventListener('click',async()=>{const p=(photos[lbId]||[])[lbI];if(!p)return;if(!lbDel){lbDel=true;$('#lbd').textContent='Bấm lần nữa để xoá';return}
+  try{await db.doc('photos/'+p.key).delete();try{await assets.delete(p.asset)}catch(x){}status('Đã xoá ảnh','ok')}catch(x){status('Không xoá được ảnh này.','err')}});
+document.addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft'){lbI--;showLb()}if(e.key==='ArrowRight'){lbI++;showLb()}});
+
+const timers={};
+document.addEventListener('input',e=>{const id=e.target.dataset.note;if(!id||!checks[id])return;clearTimeout(timers[id]);const val=e.target.value;timers[id]=setTimeout(async()=>{try{await db.doc('checkins/'+id).update({note:val});checks[id]={...checks[id],note:val};status('Đã lưu ghi chú','ok')}catch(x){status('Ghi chú chưa lưu được.','err')}},700)});
+
+$('#xf').addEventListener('submit',async e=>{e.preventDefault();if(!db){status('Chưa kết nối được sổ chung.','err');return}
+  const n=$('#xn').value.trim();if(!n)return;const files=[...$('#xf1').files];if(!files.length){status('Chụp ít nhất 1 ảnh để check-in nhé.','err');return}
+  if(!assets){status('Bạn cần được mời quyền chỉnh sửa để check-in.','err');return}
+  const id='x-'+Date.now();const ok=await upPhotos(id,files);if(!ok){status('Ảnh chưa tải lên được nên chưa check-in.','err');renderAll();return}
+  const v={name:n,addr:$('#xa').value.trim(),slot:'Ngoài lịch',day:'x',at:new Date().toISOString(),who:me.value.trim(),note:''};
+  try{await db.doc('checkins/'+id).set(v);checks[id]=v;$('#xn').value='';$('#xa').value='';$('#xf1').value='';$('#xpl').textContent='Chụp ảnh (bắt buộc)';renderAll();status(`Đã thêm điểm ngoài lịch kèm ${ok} ảnh`,'ok')}catch(x){status('Lưu chưa được, thử lại nhé.','err')}});
+$('#xf1').addEventListener('change',()=>{const n=$('#xf1').files.length;$('#xpl').textContent=n?`Đã chọn ${n} ảnh`:'Chụp ảnh (bắt buộc)'});
+
+renderAll();
+const to=setTimeout(()=>status('Kết nối hơi chậm… vẫn đang thử.'),10000);
+(async()=>{
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(to);status('Chưa kết nối được sổ chung.','err');return}
+  db.collection('checkins').onSnapshot(snap=>{clearTimeout(to);const n={};for(const d of snap.docs)n[d.id]=d.data();checks=n;
+    if(typing()){pend=true;renderStats();renderTabs()}else renderAll();
+    status('Đã đồng bộ với cả nhóm','ok')},err=>{clearTimeout(to);status('Không đọc được sổ chung.','err')});
+  db.collection('photos').onSnapshot(snap=>{const m={};for(const d of snap.docs){const v=d.data();if(!v||!v.cid||!v.asset)continue;(m[v.cid]=m[v.cid]||[]).push({...v,key:d.id})}
+    for(const k in m)m[k].sort((a,b)=>String(a.at).localeCompare(String(b.at)));photos=m;if(typing()){pend=true;renderTabs()}else renderAll();if(!lb.hidden)showLb()},()=>{});
+  db.collection('expenses').onSnapshot(snap=>{expenses=snap.docs.map(d=>({...d.data(),key:d.id})).filter(e=>e&&+e.amount>0);if(typing()){pend=true;renderTabs()}else renderAll()},()=>{});
+  db.collection('tickets').onSnapshot(snap=>{tickets=snap.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>(a.order||0)-(b.order||0));if(typing())pend=true;else renderAll()},()=>{});
+  db.collection('contacts').onSnapshot(snap=>{contacts=snap.docs.map(d=>({...d.data(),key:d.id})).filter(c=>c&&typeof c.name==='string'&&typeof c.phone==='string').sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(typing())pend=true;else renderAll()},()=>{});
+  db.collection('banks').onSnapshot(snap=>{const b={};for(const d of snap.docs){const v=d.data();if(v&&v.who&&/^\d{6}$/.test(v.bin||'')&&/^\d{6,19}$/.test(v.acct||''))b[v.who]=v}banks=b;if(typing())pend=true;else renderAll()},()=>{});
+  db.doc('settings/group').onSnapshot(sn=>{const v=sn.exists?sn.data():null;members=v&&Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,20):[];if(typing())pend=true;else renderAll()},()=>{});
+  window.claude.use('assets').then(a=>{assets=a;if(!typing())renderAll()}).catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
