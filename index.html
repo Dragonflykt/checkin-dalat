@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211142144">
+<meta name="build" content="20261211143118">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3322,6 +3322,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEW
 async function toggle(b){
   const id=b.dataset.id;if(writing[id])return;
   if(checks[id]&&id.startsWith('x-')&&!confirm('Xoá điểm "'+(checks[id].name||'')+'" khỏi sổ?'))return;
+  if(checks[id]&&!id.startsWith('x-')&&!confirm('Bỏ dấu check-in "'+(checks[id].name||b.dataset.n||'')+'"?'))return;
   if(!db){status('Chưa kết nối được sổ chung — tải lại trang.','err');return}
   writing[id]=1;b.disabled=true;
   try{
