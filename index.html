@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211144033">
+<meta name="build" content="20261211144938">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3008,7 +3008,7 @@ const payerOpts=(sel,noFund)=>{let ms=members.length?[...members]:[me.value.trim
 const fundIn=()=>fund.reduce((n,e)=>n+(+e.amount||0),0),isRef=e=>!!e.refunded&&!e.offset&&(!e.gift||!!e.forgive||fund.some(f=>(f.from||[]).includes(e.key))),
  isAdv=e=>e.payer&&e.payer!=='Quỹ',refCash=()=>expenses.filter(e=>isAdv(e)&&isRef(e)&&!e.gift).reduce((n,e)=>n+(+e.amount||0),0),ePay=e=>isRef(e)?'Quỹ':e.payer,fundOut=()=>expenses.filter(e=>ePay(e)==='Quỹ').reduce((n,e)=>n+(+e.amount||0),0);
 const pendRef=()=>{const r={};if(!fund.length)return r;expenses.forEach(e=>{if(e.payer&&e.payer!=='Quỹ'&&!isRef(e)){const x=r[e.payer]||(r[e.payer]={a:0,n:0,keys:[],items:[]});x.a+=+e.amount||0;x.n++;x.keys.push(e.key);x.items.push([e.note||placeName(e.cid)||'Khoản chi',+e.amount||0])}});return r};
-const expRow=id=>{const es=expenses.filter(e=>e.cid===id);return `<div class="exl">${es.map(e=>e.key===editKey?editForm(e):`<div class="exi"><b>${esc(vnd(e.amount))}</b><span>${esc(e.payer||'')} trả${e.note?' · '+esc(e.note):''}</span><button data-ex="${esc(e.key)}">Sửa</button><button data-dx="${esc(e.key)}">Xoá</button></div>`).join('')}<form class="ef" data-cid="${esc(id)}"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 120 = 120k)" aria-label="Số tiền" autocomplete="off"><select name="p" aria-label="Ai trả">${payerOpts()}</select><button>+ Chi phí</button></form></div>`};
+const expRow=id=>{const es=expenses.filter(e=>e.cid===id);return `<div class="exl">${es.map(e=>e.key===editKey?editForm(e):`<div class="exi"><b>${esc(vnd(e.amount))}</b><span>${esc(e.payer||'')} trả${e.note?' · '+esc(e.note):''}</span><button data-ex="${esc(e.key)}">Sửa</button><button data-dx="${esc(e.key)}">Xoá</button></div>`).join('')}<form class="ef" data-cid="${esc(id)}"><input name="a" inputmode="decimal" placeholder="Số tiền (vd 120 = 120k)" aria-label="Số tiền" autocomplete="off"><select name="p" aria-label="Ai trả">${payerOpts()}</select><button>💳 Thanh toán</button></form></div>`};
 const VIEWS=['album','money','info','sum'];
 try{const h=location.hash.slice(1);if(VIEWS.includes(h)||D.some(d=>d.id===h))day=h}catch(e){}
 const me=$('#me');try{me.value=localStorage.getItem('dl-me')||''}catch(e){}
@@ -3125,8 +3125,11 @@ function renderMoney(){const T=total(),n=members.length,{bal,t}=settle();
 async function addExp(v){if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return false}try{await db.doc('expenses/e-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)).set(v);status('Đã ghi chi phí '+vnd(v.amount),'ok');return true}catch(x){status('Chưa lưu được chi phí (cần quyền chỉnh sửa).','err');return false}}
 document.addEventListener('submit',async e=>{const f=e.target;
   if(f.classList.contains('ef')){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 120k hoặc 120000.','err');return}
-    let copied=false;try{navigator.clipboard.writeText(String(a)).then(()=>{copied=true},()=>{})}catch(x){}
-    const ok=await addExp({cid:f.dataset.cid,amount:a,payer:f.p.value,for:[...members],note:'',at:new Date().toISOString(),by:me.value.trim()});if(ok){f.a.value='';f.a.blur();if(window.DalatApp&&DalatApp.payApps){try{DalatApp.payApps(String(a),vnd(a));status(`Đã ghi và chép ${vnd(a)}. Chọn app → quét QR quán → dán số tiền.`,'ok')}catch(x){}}else if(copied)status(`Đã ghi và chép ${vnd(a)}. Mở app ngân hàng/MoMo → quét QR quán → dán số tiền.`,'ok')}renderAll();return}
+    if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return}
+    let opened=false;if(window.DalatApp&&DalatApp.payApps){try{DalatApp.payApps(String(a),vnd(a));opened=true}catch(x){}}
+    if(!opened){try{navigator.clipboard.writeText(String(a)).catch(()=>{})}catch(x){}}
+    const v={cid:f.dataset.cid,amount:a,payer:f.p.value,for:[...members],note:'',at:new Date().toISOString(),by:me.value.trim()};f.a.value='';f.a.blur();
+    addExp(v).then(ok=>{if(ok)status(opened?`Đã ghi ${vnd(a)} và chép số tiền. Chọn app → quét QR quán → dán số tiền.`:`Đã ghi và chép ${vnd(a)}. Mở app ngân hàng/MoMo → quét QR quán → dán số tiền.`,'ok');else{status(`Chưa ghi được khoản ${vnd(a)}, nhập lại giúp nhé.`,'err')}renderAll()});renderAll();return}
   if(f.id==='fdf'){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 500k hoặc 1tr.','err');return}
     if(!db){status('Chưa vào sổ chung — nhập mã nhóm.','err');return}
     const ws=f.w.value==='*'?[...members]:[f.w.value],at=new Date().toISOString(),note=f.n.value.trim();
