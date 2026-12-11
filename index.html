@@ -2893,7 +2893,7 @@ async function addExp(v){if(!db){status('Chưa vào sổ chung — nhập mã nh
 document.addEventListener('submit',async e=>{const f=e.target;
   if(f.classList.contains('ef')){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 120k hoặc 120000.','err');return}
     let copied=false;try{navigator.clipboard.writeText(String(a)).then(()=>{copied=true},()=>{})}catch(x){}
-    const ok=await addExp({cid:f.dataset.cid,amount:a,payer:f.p.value,for:[...members],note:'',at:new Date().toISOString(),by:me.value.trim()});if(ok){f.a.value='';f.a.blur();if(copied)status(`Đã ghi và chép ${vnd(a)}. Mở app ngân hàng/MoMo → quét QR quán → dán số tiền.`,'ok')}renderAll();return}
+    const ok=await addExp({cid:f.dataset.cid,amount:a,payer:f.p.value,for:[...members],note:'',at:new Date().toISOString(),by:me.value.trim()});if(ok){f.a.value='';f.a.blur();if(window.DalatApp&&DalatApp.payApps){try{DalatApp.payApps(String(a),vnd(a));status(`Đã ghi và chép ${vnd(a)}. Chọn app → quét QR quán → dán số tiền.`,'ok')}catch(x){}}else if(copied)status(`Đã ghi và chép ${vnd(a)}. Mở app ngân hàng/MoMo → quét QR quán → dán số tiền.`,'ok')}renderAll();return}
   if(f.id==='mfa'){e.preventDefault();const a=parseAmt(f.a.value);if(!a){status('Nhập số tiền, ví dụ 350k hoặc 1.2tr.','err');return}
     const fo=[...f.querySelectorAll('input[name=f]:checked')].map(x=>x.value);if(members.length&&!fo.length){status('Chọn ít nhất 1 người để chia.','err');return}
     const ok=await addExp({cid:'',amount:a,payer:f.p.value,for:fo,note:f.n.value.trim(),at:new Date().toISOString(),by:me.value.trim()});if(ok)document.activeElement&&document.activeElement.blur();renderAll();return}
