@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211144938">
+<meta name="build" content="20261211145446">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3274,7 +3274,13 @@ function renderSum(){setTimeout(()=>{if(!$('#albo').hidden)renderAlb()},0);const
 document.addEventListener('click',async e=>{const tc=e.target.closest('[data-tcp]');if(tc){try{await navigator.clipboard.writeText(tc.dataset.tcp);tc.textContent='Đã chép'}catch(x){tc.textContent=tc.dataset.tcp}return}
   if(e.target.id==='cpp'){try{await navigator.clipboard.writeText($('#post').value);e.target.textContent='Đã chép'}catch(x){$('#post').select();e.target.textContent='Nhấn giữ để chép'}return}
   const cx=e.target.closest('[data-cx]');if(cx){const k=cx.dataset.cx;if(dxArm!=='c:'+k){dxArm='c:'+k;cx.textContent='Bấm lần nữa để xoá';return}dxArm=null;try{await db.doc('contacts/'+k).delete()}catch(x){status('Không xoá được.','err')}}});
-function renderAll(){renderTabs();renderList();renderExtra();renderStats();markNow();admUI()}
+/* Đang gõ chữ (note, số tiền…) thì không vẽ lại danh sách để khỏi mất chữ; vẽ bù khi rời ô */
+const textFocus=()=>{const a=document.activeElement;return !!(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|file|range|color)$/i.test(a.type)))&&a.closest&&a.closest('main,#extra,.extra')&&!a.closest('#xso,#admo'))};
+const fkey=el=>{const f=el.form||el.closest('form');if(!f)return '';return (f.dataset.k||f.dataset.cid||f.id||'')+'|'+f.className+'|'+(el.name||'')};
+function renderAll(){if(textFocus()){pend=true;renderTabs();renderStats();markNow();admUI();return}
+  const keep={};document.querySelectorAll('main form textarea,main form input:not([type=checkbox]):not([type=radio]):not([type=file])').forEach(el=>{const k=fkey(el);if(k&&el.value)keep[k]=el.value});
+  renderTabs();renderList();renderExtra();renderStats();markNow();admUI();
+  for(const k in keep){const el=[...document.querySelectorAll('main form textarea,main form input')].find(x=>fkey(x)===k);if(el&&!el.value)el.value=keep[k]}}
 /* ---- Duy-only editing for Tiền / Thông tin / Album ---- */
 const ADMIN='Duy',LOCKD=['money','info','album'];let ADM={};
 const admOn=()=>{try{return +localStorage.getItem('dl-adm')>Date.now()}catch(x){return false}};
@@ -3433,8 +3439,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tgp]');if(
   if(openP[id]){const pn=[...document.querySelectorAll('[data-tgp="'+CSS.escape(id)+'"][data-p="'+p+'"]')].map(x=>x.closest('.tw')).find(Boolean);const f=pn&&pn.querySelector(p==='note'?'.ntf textarea':'.ef input[name=a]');if(f)setTimeout(()=>f.focus(),30)}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('.nte');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const [id,at]=f.dataset.k.split('|'),v=f.t.value.trim(),c=checks[id];if(!v||!db||!c)return;f.querySelector('button').disabled=true;
   try{await db.doc('checkins/'+id).update(at==='old'?{note:v}:{notes:(c.notes||[]).map(n=>n.at===at?{...n,t:v}:n)});noteEdit='';document.activeElement&&document.activeElement.blur();status('Đã sửa ghi chú','ok');renderAll()}catch(x){f.querySelector('button').disabled=false;status('Chưa sửa được.','err')}},true);
-document.addEventListener('submit',async e=>{const f=e.target.closest('.ntf');if(!f||f.classList.contains('nte'))return;e.preventDefault();const id=f.dataset.cid,v=f.t.value.trim();if(!v||!db||!checks[id])return;const b=f.querySelector('button');b.disabled=true;
-  try{const c=checks[id];await db.doc('checkins/'+id).update({notes:[...(Array.isArray(c.notes)?c.notes:[]),{t:v,who:me.value.trim(),at:new Date().toISOString()}]});f.t.value='';openP[id]='';document.activeElement&&document.activeElement.blur();status('Đã lưu ghi chú','ok');renderAll()}catch(x){b.disabled=false;status('Chưa lưu được ghi chú.','err')}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('.ntf');if(!f||f.classList.contains('nte'))return;e.preventDefault();const id=f.dataset.cid,v=f.t.value.trim();if(!v||!db||!checks[id])return;const b=f.querySelector('button');b.disabled=true;f.t.value='';openP[id]='';document.activeElement&&document.activeElement.blur();
+  try{const c=checks[id];await db.doc('checkins/'+id).update({notes:[...(Array.isArray(c.notes)?c.notes:[]),{t:v,who:me.value.trim(),at:new Date().toISOString()}]});status('Đã lưu ghi chú','ok');renderAll()}catch(x){openP[id]='note';renderAll();const t2=document.querySelector(`form.ntf[data-cid="${id}"] textarea`);if(t2)t2.value=v;status('Chưa lưu được ghi chú, chữ vẫn còn trong ô.','err')}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ne]');if(a){e.stopPropagation();noteEdit=a.dataset.ne;renderAll();setTimeout(()=>{const x=document.querySelector('.nte textarea');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},30);return}
   if(e.target.closest('[data-nc]')){e.stopPropagation();noteEdit='';renderAll()}},true);
 document.addEventListener('click',async e=>{const d=e.target.closest('[data-nd]');if(d){e.stopPropagation();const [id,at]=d.dataset.nd.split('|');const c=checks[id];if(!c||!db||!confirm('Xoá ghi chú này?'))return;
