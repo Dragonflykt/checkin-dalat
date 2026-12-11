@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211151128">
+<meta name="build" content="20261211153328">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3064,15 +3064,16 @@ function renderExtra(){
   $('#xc').textContent=xs.length?xs.length+' điểm':'';setXFold(XFOLD);
   $('#xl').innerHTML=xs.map(([id,c])=>`<div class="opt done"><div class="inf">${seal(c)}<div class="nm">${esc(c.name)}</div><div class="ad">${esc(c.addr||'')}${c.addr?' · ':''}${esc(fmt(c.at))}${c.who?' · '+esc(c.who):''}</div></div><div class="xa"><button type="button" data-xe="${id}">Sửa</button><button class="ck" data-id="${id}">Xoá</button></div>${phRow(id,true)}${toolRow(id,{})}</div>`).join('');
 }
-let UNDO=[],uOpenK='',uSel={mode:false,set:new Set()};
+let UNDO=[],uOpenK='',uSel={mode:false,set:new Set()},uHide=new Set();
+const pool=async(fs,n=4)=>{const out=[];let i=0;await Promise.all(Array.from({length:Math.min(n,fs.length)},async()=>{while(i<fs.length){const k=i++;try{out[k]=await fs[k]()}catch(e){out[k]=e instanceof Error?e:new Error(String(e))}}}));return out};
 function renderAlbum(){
   const ids=Object.keys(photos).filter(k=>photos[k].length).sort((a,b)=>String(photos[a][0].at).localeCompare(String(photos[b][0].at)));
   $('#album').innerHTML=ids.length?ids.map(id=>{const c=checks[id]||{},m=NM[id]||{},ps=photos[id],slot=m.s||c.slot||'',whos=[...new Set(ps.map(p=>p.who).filter(Boolean))];
     return `<div class="pl"><h3>${esc(c.name||m.n||'Điểm ngoài lịch')}</h3><div class="meta">${esc(slot)}${slot?' · ':''}${ps.length} ảnh${whos.length?' · '+esc(whos.join(', ')):''}</div><div class="grid">${ps.map((p,i)=>`<button data-cid="${esc(id)}" data-i="${i}" aria-label="Xem ảnh"><img src="${esc(src(p))}" alt="" loading="lazy"></button>`).join('')}</div></div>`}).join('')
    :'<div class="empty">Chưa có ảnh nào. Check-in một điểm rồi bấm “Chụp” để bắt đầu album.</div>';
-  if(UNDO.length){const sel=uSel.mode;$('#album').insertAdjacentHTML('beforeend',`<details class="fold undo${sel?' sel':''}" data-fold="undo"${FOLD.undo||sel?' open':''}><summary>↩ Lịch sử bỏ dấu (${UNDO.length})</summary>
-    ${sel?`<div class="ubar"><div class="ub1"><label><input type="checkbox" id="uall"${uSel.set.size===UNDO.length?' checked':''}> Chọn hết</label><span>${uSel.set.size} đã chọn</span><button type="button" class="ubx" data-ub="cancel">Xong</button></div><div class="ub2"><button type="button" class="ubu" data-ub="undo"${uSel.set.size?'':' disabled'}>↩ Hoàn tác</button><button type="button" class="ubd" data-ub="del"${uSel.set.size?'':' disabled'}>🗑 Xoá vĩnh viễn</button></div></div>`:`<p class="uhint">Vuốt trái một dòng để hoàn tác hoặc xoá · vuốt phải để chọn nhiều dòng</p>`}
-    ${UNDO.map(u=>{const c=u.check||{},ps=u.photos||[],nn=noteList(c).length,ne=(u.exps||[]).length,parts=[ps.length&&ps.length+' ảnh',nn&&nn+' ghi chú',ne&&ne+' khoản chi'].filter(Boolean),on=uSel.set.has(u.tk);
+  const UV=UNDO.filter(u=>!uHide.has(u.tk));if(UV.length){const sel=uSel.mode;$('#album').insertAdjacentHTML('beforeend',`<details class="fold undo${sel?' sel':''}" data-fold="undo"${FOLD.undo||sel?' open':''}><summary>↩ Lịch sử bỏ dấu (${UV.length})</summary>
+    ${sel?`<div class="ubar"><div class="ub1"><label><input type="checkbox" id="uall"${uSel.set.size===UV.length?' checked':''}> Chọn hết</label><span>${uSel.set.size} đã chọn</span><button type="button" class="ubx" data-ub="cancel">Xong</button></div><div class="ub2"><button type="button" class="ubu" data-ub="undo"${uSel.set.size?'':' disabled'}>↩ Hoàn tác</button><button type="button" class="ubd" data-ub="del"${uSel.set.size?'':' disabled'}>🗑 Xoá vĩnh viễn</button></div></div>`:`<p class="uhint">Vuốt trái một dòng để hoàn tác hoặc xoá · vuốt phải để chọn nhiều dòng</p>`}
+    ${UV.map(u=>{const c=u.check||{},ps=u.photos||[],nn=noteList(c).length,ne=(u.exps||[]).length,parts=[ps.length&&ps.length+' ảnh',nn&&nn+' ghi chú',ne&&ne+' khoản chi'].filter(Boolean),on=uSel.set.has(u.tk);
     return `<div class="ur${uOpenK===u.tk&&!sel?' open':''}${on?' on':''}" data-tk="${esc(u.tk)}"><div class="uact"><button type="button" data-uu="${esc(u.tk)}">↩<span>Hoàn tác</span></button><button type="button" class="ux" data-ud="${esc(u.tk)}">🗑<span>Xoá</span></button></div><div class="ufg">${sel?`<i class="uck" aria-hidden="true">${on?'✓':''}</i>`:''}${ps.length?`<img src="${esc(src(ps[0].v))}" alt="" loading="lazy">`:'<span class="ui">📍</span>'}<span class="ut"><b>${esc(c.name||(NM[u.id]||{}).n||'Điểm')}</b><small>${esc(u.who||'')}${u.who?' bỏ dấu · ':'Bỏ dấu · '}${esc(fmt(u.at))}${parts.length?' · '+parts.join(', '):''}</small></span></div></div>`}).join('')}</details>`)}
 }
 function renderStats(){
@@ -3360,27 +3361,31 @@ async function uncheck(id){const c=checks[id],ps=(photos[id]||[]).map(strip),ex=
     await db.doc('settings/'+tk).set({kind:'uncheck',id,check:c,...pk(0),nparts:parts.length-1,at:new Date().toISOString(),who:me.value.trim()})}
   catch(x){for(const m of made){try{await db.doc('settings/'+m).delete()}catch(y){}}throw x}
   await db.doc('checkins/'+id).delete();delete checks[id];
-  for(const p of ps){try{await db.doc('photos/'+p.key).delete()}catch(x){}}for(const e of ex){try{await db.doc('expenses/'+e.key).delete()}catch(x){}}
+  pool([...ps.map(p=>()=>db.doc('photos/'+p.key).delete()),...ex.map(e=>()=>db.doc('expenses/'+e.key).delete())]);
   delete photos[id];expenses=expenses.filter(e=>e.cid!==id)}
 async function restoreU(tk,b,quiet){const u=UNDO.find(x=>x.tk===tk);if(!u||!db)return false;const cur=checks[u.id];
-  if(!quiet&&!confirm('Hoàn tác, khôi phục "'+((u.check||{}).name||'điểm này')+'"'+((u.photos||[]).length?' cùng '+u.photos.length+' ảnh':'')+'?'))return false;if(b)b.disabled=true;
-  try{let v=u.check||{};if(cur){const seen=new Set();v={...cur,notes:[...(Array.isArray(cur.notes)?cur.notes:[]),...(Array.isArray(v.notes)?v.notes:[])].filter(n=>n&&!seen.has(n.at)&&seen.add(n.at)),note:cur.note||v.note||''}}
-    await db.doc('checkins/'+u.id).set(v);checks[u.id]=v;
-    for(const p of (u.photos||[])){try{await db.doc('photos/'+p.key).set(p.v)}catch(x){}}for(const e of (u.exps||[])){try{await db.doc('expenses/'+e.key).set(e.v)}catch(x){}}
-    for(const m of (u.partKeys||[])){try{await db.doc('settings/'+m).delete()}catch(x){}}await db.doc('settings/'+tk).delete();UNDO=UNDO.filter(x=>x.tk!==tk);if(!quiet)status('Đã khôi phục "'+(v.name||'')+'"','ok')}catch(x){if(b)b.disabled=false;status('Chưa khôi phục được, thử lại nhé.','err');if(!quiet)renderAll();return false}if(!quiet)renderAll();return true}
-async function purgeU(tk){const u=UNDO.find(x=>x.tk===tk);if(!u||!db)return false;
-  try{for(const m of (u.partKeys||[])){try{await db.doc('settings/'+m).delete()}catch(x){}}await db.doc('settings/'+tk).delete();
-    for(const p of (u.photos||[])){const a=p.v&&p.v.asset;const still=Object.values(photos).some(ps=>ps.some(q=>q.asset===a));if(a&&assets&&!still){try{await assets.delete(a)}catch(x){}}}
-    UNDO=UNDO.filter(x=>x.tk!==tk);return true}catch(x){return false}}
+  if(!quiet&&!confirm('Hoàn tác, khôi phục "'+((u.check||{}).name||'điểm này')+'"'+((u.photos||[]).length?' cùng '+u.photos.length+' ảnh':'')+'?'))return false;
+  let v=u.check||{};if(cur){const seen=new Set();v={...cur,notes:[...(Array.isArray(cur.notes)?cur.notes:[]),...(Array.isArray(v.notes)?v.notes:[])].filter(n=>n&&!seen.has(n.at)&&seen.add(n.at)),note:cur.note||v.note||''}}
+  uHide.add(tk);uSel.set.delete(tk);renderAlbum();
+  const r=await pool([()=>db.doc('checkins/'+u.id).set(v),...(u.photos||[]).map(p=>()=>db.doc('photos/'+p.key).set(p.v)),...(u.exps||[]).map(x=>()=>db.doc('expenses/'+x.key).set(x.v))]);
+  if(r.some(x=>x instanceof Error)){uHide.delete(tk);renderAlbum();status('Chưa khôi phục đủ "'+(v.name||'')+'" (sóng yếu?), thử lại nhé.','err');return false}
+  checks[u.id]=v;await pool([...(u.partKeys||[]).map(m=>()=>db.doc('settings/'+m).delete()),()=>db.doc('settings/'+tk).delete()]);UNDO=UNDO.filter(x=>x.tk!==tk);uHide.delete(tk);
+  if(!quiet){status('Đã khôi phục "'+(v.name||'')+'"','ok');renderAll()}return true}
+async function purgeU(tk){const u=UNDO.find(x=>x.tk===tk);if(!u||!db)return false;uHide.add(tk);uSel.set.delete(tk);renderAlbum();
+  const r=await pool([()=>db.doc('settings/'+tk).delete(),...(u.partKeys||[]).map(m=>()=>db.doc('settings/'+m).delete())]);
+  if(r[0] instanceof Error){uHide.delete(tk);renderAlbum();return false}
+  const live=new Set(Object.values(photos).flatMap(ps=>ps.map(q=>q.asset)));
+  if(assets)pool((u.photos||[]).map(p=>p.v&&p.v.asset).filter(a=>a&&!live.has(a)).map(a=>()=>assets.delete(a)));
+  UNDO=UNDO.filter(x=>x.tk!==tk);uHide.delete(tk);return true}
 const uDesc=list=>{const n=list.reduce((s,u)=>s+(u.photos||[]).length,0);return list.length+' dòng'+(n?' ('+n+' ảnh)':'')};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-uu]');if(b){uOpenK='';restoreU(b.dataset.uu,b);return}
   const d=e.target.closest('[data-ud]');if(d){const u=UNDO.find(x=>x.tk===d.dataset.ud);if(!u)return;
-    if(!confirm('Xoá vĩnh viễn "'+((u.check||{}).name||'')+'"'+((u.photos||[]).length?' cùng '+u.photos.length+' ảnh':'')+'?\nKhông hoàn tác được nữa.'))return;d.disabled=true;uOpenK='';
+    if(!confirm('Xoá vĩnh viễn "'+((u.check||{}).name||'')+'"'+((u.photos||[]).length?' cùng '+u.photos.length+' ảnh':'')+'?\nKhông hoàn tác được nữa.'))return;uOpenK='';
     {const ok=await purgeU(u.tk);status(ok?'Đã xoá vĩnh viễn':'Chưa xoá được, thử lại nhé.',ok?'ok':'err')}renderAlbum();return}
   const ub=e.target.closest('[data-ub]');if(ub){const k=ub.dataset.ub;if(k==='cancel'){uSel={mode:false,set:new Set()};renderAlbum();return}
     const list=UNDO.filter(u=>uSel.set.has(u.tk));if(!list.length)return;
-    if(k==='undo'){if(!confirm('Hoàn tác '+uDesc(list)+'?'))return;ub.disabled=true;let ok=0;for(const u of list)if(await restoreU(u.tk,null,true))ok++;status('Đã khôi phục '+ok+'/'+list.length+' điểm','ok')}
-    else{if(!confirm('Xoá vĩnh viễn '+uDesc(list)+'?\nKhông hoàn tác được nữa.'))return;ub.disabled=true;let ok=0;for(const u of list)if(await purgeU(u.tk))ok++;status('Đã xoá vĩnh viễn '+ok+'/'+list.length+' dòng','ok')}
+    if(k==='undo'){if(!confirm('Hoàn tác '+uDesc(list)+'?'))return;uSel={mode:false,set:new Set()};const ok=(await Promise.all(list.map(u=>restoreU(u.tk,null,true)))).filter(Boolean).length;status(ok===list.length?'Đã khôi phục '+ok+' điểm':'Khôi phục được '+ok+'/'+list.length+' điểm, thử lại phần còn lại nhé.',ok===list.length?'ok':'err')}
+    else{if(!confirm('Xoá vĩnh viễn '+uDesc(list)+'?\nKhông hoàn tác được nữa.'))return;uSel={mode:false,set:new Set()};const ok=(await Promise.all(list.map(u=>purgeU(u.tk)))).filter(Boolean).length;status(ok===list.length?'Đã xoá vĩnh viễn '+ok+' dòng':'Xoá được '+ok+'/'+list.length+' dòng, thử lại nhé.',ok===list.length?'ok':'err')}
     uSel={mode:false,set:new Set()};renderAll();renderAlbum();return}
   if(e.target.id==='uall'){uSel.set=e.target.checked?new Set(UNDO.map(u=>u.tk)):new Set();renderAlbum();return}
   const r=e.target.closest('.undo .ur');if(!r)return;
