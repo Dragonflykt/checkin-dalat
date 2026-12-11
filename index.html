@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211131923">
+<meta name="build" content="20261211132645">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3332,12 +3332,20 @@ document.addEventListener('change',async e=>{const inp=e.target,id=inp.dataset&&
   delete busy[id];renderAll();if(ok)status(`Đã thêm ${ok} ảnh vào album`,'ok')});
 
 const lb=$('#lb');
-function openLb(id,i){lbId=id;lbI=i;lbDel=false;if(lb.hidden&&!(history.state&&history.state.lb))try{history.pushState({lb:1},'')}catch(x){}lb.hidden=false;showLb();$('#lbx').focus()}
+function openLb(id,i){lbId=id;lbI=i;lbDel=false;lb.hidden=false;showLb();$('#lbx').focus()}
 function showLb(){const ps=photos[lbId]||[];if(!ps.length){closeLb();return}lbI=(lbI+ps.length)%ps.length;const p=ps[lbI],c=checks[lbId]||{},m=NM[lbId]||{};
   $('#lbi').src=src(p);$('#lbc').innerHTML=`<b>${esc(c.name||m.n||'Điểm ngoài lịch')}</b>${lbI+1}/${ps.length}${p.who?' · '+esc(p.who):''}${p.at?' · '+esc(fmt(p.at)):''}`;
   $('#lbd').textContent='Xoá ảnh';$('#lbd').hidden=!assets;lbDel=false;$('#lbp').hidden=$('#lbn').hidden=ps.length<2}
-function closeLb(){const was=!lb.hidden;lb.hidden=true;lbId=null;if(was&&history.state&&history.state.lb)try{history.back()}catch(x){}}
-window.addEventListener('popstate',()=>{if(!lb.hidden){lb.hidden=true;lbId=null}});
+function closeLb(){lb.hidden=true;lbId=null}
+/* Nút quay lại của điện thoại: đóng cửa sổ đang mở thay vì thoát */
+(()=>{let depth=0,skip=false;const q=s=>document.querySelector(s),clk=s=>{const b=q(s);if(b)b.click()};
+  const L=[['.wov',e=>e.remove()],['#admo',()=>clk('#admx')],['#qro',()=>clk('#qcl')||(q('#qro').hidden=true)],['#lb',()=>closeLb()],['#xso',()=>clk('#xsx')]];
+  const openList=()=>L.filter(([s])=>{const e=q(s);return e&&e.isConnected&&!e.hidden});
+  const sync=()=>{const n=openList().length;if(n>depth){for(;depth<n;depth++)try{history.pushState({ov:depth+1},'')}catch(x){}}else if(n<depth){const k=depth-n;depth=n;if(history.state&&history.state.ov){skip=true;history.go(-k)}}};
+  let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;setTimeout(()=>{pend=false;sync()},0)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  addEventListener('popstate',()=>{if(skip){skip=false;return}const o=openList();if(!o.length){depth=0;return}depth=o.length-1;const [s,f]=o[0];f(q(s));const e=q(s);if(e&&e.isConnected&&!e.hidden){if(e.classList.contains('wov'))e.remove();else e.hidden=true}});
+})();
+
 $('#lbx').addEventListener('click',closeLb);
 $('#lbp').addEventListener('click',()=>{lbI--;showLb()});$('#lbn').addEventListener('click',()=>{lbI++;showLb()});
 $('#lbd').addEventListener('click',async()=>{const p=(photos[lbId]||[])[lbI];if(!p)return;if(!lbDel){lbDel=true;$('#lbd').textContent='Bấm lần nữa để xoá';return}
@@ -3473,6 +3481,7 @@ window.claude.use('db').then(d=>{db=d;
 render();
 try{const v=window.DalatApp&&DalatApp.version&&DalatApp.version();document.getElementById('ver').textContent=v?'v'+String(v).replace(/^v/i,''):''}catch(e){}
 })();
+
 </script>
 </body>
 </html>
