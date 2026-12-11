@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211120837">
+<meta name="build" content="20261211121034">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -396,7 +396,7 @@ main{max-width:820px;margin:auto;padding:22px max(5vw,16px) 64px}
 .extra.fd .xh em::before{content:'Mở ▾'}.extra.fd .xh{margin:0}.extra.fd>p,.extra.fd #xl{display:none}
 .adbar,#admbar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#eef3ea;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:14px}#admbar[hidden]{display:none}#admbar.on{background:#fff7e6;border-color:#f2d39a}#admbar span{flex:1;min-width:160px}#admbar button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer}#admbar button.pri{background:var(--pine);color:#fff;border:0}#admbar.lk{background:none;border:0;padding:0;justify-content:flex-end;margin:0 0 8px}#admbar button.ico{min-width:40px;width:40px;padding:0;font-size:18px;flex:none}
 .adov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}.adov[hidden]{display:none}.adc{background:#fff;border-radius:18px;padding:20px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:10px}.adc h3{margin:0}.adc .hint{margin:0}.adc input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:20px;letter-spacing:.3em;text-align:center}.adc input[hidden]{display:none}.adb{display:flex;gap:8px;justify-content:flex-end}.adb .go{min-height:44px;padding:0 18px}.adb .go[hidden]{display:none}
-body.ro #money form,body.ro #money [data-fold="fund"],body.ro #money [data-fold="bank"],body.ro #money [data-fold="mem"] em,body.ro #money [data-dx],body.ro #money [data-ex],body.ro #money [data-rf],body.ro #money [data-ro],body.ro #money [data-rg],body.ro #money [data-bx],body.ro #money .mc:has(#mfa),body.ro #info form,body.ro #info [data-cx],body.ro.alb #lbd{display:none!important}
+body.ro #money form,body.ro #money [data-fold="fund"],body.ro #money [data-fold="bank"],body.ro #money [data-fold="mem"] em,body.ro #money [data-dx],body.ro #money [data-ex],body.ro #money [data-rf],body.ro #money [data-ro],body.ro #money [data-rg],body.ro #money [data-ru],body.ro #money [data-bx],body.ro #money .mc:has(#mfa),body.ro #info form,body.ro #info [data-cx],body.ro.alb #lbd{display:none!important}
 .foot{margin-top:28px;text-align:center;color:var(--mute);font-size:13px}
 </style>
   <section class="extra" id="xsec">
@@ -3053,6 +3053,7 @@ function fundCard(){const PR=pendRef(),P=Object.values(PR).reduce((n,x)=>n+x.a,0
   return `<div class="mc fundc"><h3>💰 Quỹ chung</h3>${fundDonut(I,O,L,P,RC)}
    ${ms.length?`<div class="fppl">${ms.map(m=>`<span><b>${esc(m)}</b>${esc(vnd(by[m]||0))}</span>`).join('')}</div>`:''}
    ${P?`<div class="frf"><h4>Quỹ đang nợ người ứng trước</h4>${Object.entries(PR).map(([m,x])=>`<div class="tr"><span>💰 Quỹ nợ <b>${esc(m)}</b><br><small class="hint">${esc(m)} trả trước: ${x.items.map(([n,a])=>esc(n)+(x.n>1?' '+esc(vnd(a)):'')).join(', ')}</small></span><span style="text-align:right"><b>${esc(vnd(x.a))}</b><br><button class="mx" data-rf="${esc(m)}">Quỹ đã trả lại</button><button class="mx" data-rg="${esc(m)}">Đài thọ → vào quỹ</button></span></div>`).join('')}</div>`:''}
+   ${(()=>{const D=fund.length?expenses.filter(e=>isAdv(e)&&isRef(e)):[];return D.length?`<details class="fold frd"><summary>Đã trả lại / đài thọ (${D.length})</summary>${D.map(e=>`<div class="tr"><span><b>${esc(e.payer)}</b> · ${esc(e.note||placeName(e.cid)||'Khoản chi')}<br><small class="hint">${e.gift?'Đã đài thọ → vào quỹ':'Quỹ đã trả lại'}</small></span><span style="text-align:right"><b>${esc(vnd(+e.amount||0))}</b><br><button class="mx" data-ru="${esc(e.key)}">↩ Hoàn tác</button></span></div>`).join('')}</details>`:''})()}
    <details class="fold" data-fold="fund"${FOLD.fund?' open':''}><summary class="fsum">+ Nhập tiền đóng quỹ</summary><form class="mf" id="fdf"><div class="rw"><select name="w" aria-label="Ai đóng">${members.length>1?`<option value="*" selected>👥 Cả nhóm (mỗi người)</option>${payerOpts('',true).replace(' selected','')}`:payerOpts('',true)}</select><input name="a" inputmode="decimal" placeholder="Số tiền (vd 3000 = 3tr)" autocomplete="off"></div><div class="rw"><input name="n" placeholder="Ghi chú (không bắt buộc)" maxlength="60"><button class="go">+ Đóng quỹ</button></div></form>
    <p class="hint">Khi trả bằng tiền quỹ, chọn người trả là “💰 Quỹ chung”. Cuối chuyến, mục “Ai trả ai” tính luôn tiền quỹ còn dư hoặc thiếu.</p></details>
    ${list.length?`<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Các lần đóng (${list.length})</summary>${list.map(e=>`<div class="tr"><span>${esc(e.who||'')}${e.note?' · '+esc(e.note):''}<br><small class="hint">${esc(fmt(e.at))}</small></span><span style="text-align:right"><b>${esc(vnd(e.amount))}</b><br><button class="mx" data-dx="${esc(e.key)}">Xoá</button></span></div>`).join('')}</details>`:''}</div>`}
@@ -3117,6 +3118,9 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ro]');if(!b||!db)return;const m=b.dataset.ro,x=pendRef()[m];if(!x)return;
   if(!confirm(`${vnd(x.a)} ${m} đã trả đã được ghi vào phần ${m} đóng quỹ? Quỹ sẽ hết nợ ${m}, số quỹ còn lại không đổi.`))return;b.disabled=true;
   try{for(const k of x.keys)await db.doc('expenses/'+k).update({refunded:true,offset:true,refundedAt:new Date().toISOString()});status(`Đã ghi: khoản của ${m} đã cộng vào phần đóng quỹ`,'ok')}catch(y){b.disabled=false;status('Chưa lưu được.','err')}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ru]');if(!b||!db)return;const x=expenses.find(v=>v.key===b.dataset.ru);if(!x)return;
+  if(!confirm(`Hoàn tác "${x.gift?'đài thọ':'quỹ đã trả lại'}" khoản ${x.note||'này'} ${vnd(+x.amount||0)} của ${x.payer}? Khoản này sẽ quay lại thành quỹ đang nợ ${x.payer}.`))return;b.disabled=true;
+  try{await db.doc('expenses/'+x.key).update({refunded:false,gift:false,forgive:false,offset:false,refundedAt:''});status(`Đã hoàn tác, quỹ lại nợ ${x.payer} ${vnd(+x.amount||0)}`,'ok')}catch(y){b.disabled=false;status('Chưa lưu được.','err')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rg]');if(!b||!db)return;const m=b.dataset.rg,x=pendRef()[m];if(!x)return;
   if(!confirm(`${m} đài thọ ${vnd(x.a)}? Quỹ hết nợ ${m} khoản này, quỹ còn lại tăng ${vnd(x.a)}.`))return;b.disabled=true;
   try{const at=new Date().toISOString();
@@ -3249,7 +3253,7 @@ async function admOpen(){if(me.value.trim()!==ADMIN||!isLocked())return;if(!ADM.
   admAsk('pin')}
 const admBlock=e=>{if(!isLocked())return;const t=e.target;if(!t||!t.closest)return;
   const inLock=t.closest('#money,#info')||(day==='album'&&t.closest('#lbd'));if(!inLock)return;
-  if(e.type==='submit'||t.closest('[data-dx],[data-ex],[data-ro],[data-rf],[data-rg],[data-bx],[data-cx],#lbd,form button,form input,form select,.fold>summary')){if(t.closest('[data-fold="mem"]>summary')&&e.type==='click')return;e.preventDefault();e.stopImmediatePropagation();if(me.value.trim()===ADMIN){if(t.matches('input,select')&&e.type==='click')t.blur();admOpen()}else status(`Chỉ ${ADMIN} được sửa.`,'err')}};
+  if(e.type==='submit'||t.closest('[data-dx],[data-ex],[data-ro],[data-rf],[data-rg],[data-ru],[data-bx],[data-cx],#lbd,form button,form input,form select,.fold>summary')){if(t.closest('[data-fold="mem"]>summary')&&e.type==='click')return;e.preventDefault();e.stopImmediatePropagation();if(me.value.trim()===ADMIN){if(t.matches('input,select')&&e.type==='click')t.blur();admOpen()}else status(`Chỉ ${ADMIN} được sửa.`,'err')}};
 document.addEventListener('click',admBlock,true);document.addEventListener('submit',admBlock,true);
 window.addEventListener('hashchange',()=>setTimeout(admUI,0));
 let tapN=0,tapT=0;document.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;if(b.dataset.d!=='money'){tapN=0;return}
