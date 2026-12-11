@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211114948">
+<meta name="build" content="20261211115449">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3217,8 +3217,8 @@ const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const appBio=()=>{try{return !!(window.DalatApp&&DalatApp.bioOk&&DalatApp.bioOk())}catch(x){return false}};
 const appBioRun=t=>new Promise(r=>{window.__bioDone=ok=>{window.__bioDone=null;r(!!ok)};try{DalatApp.bio(t)}catch(x){r(false)}});
 async function canBio(){if(appBio())return true;try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(x){return false}}
-function admUI(){const ro=isLocked();document.body.classList.toggle('ro',ro);document.body.classList.toggle('rk',ro);document.body.classList.toggle('alb',day==='album');
-  const bar=document.getElementById('admbar');if(!bar)return;const show=LOCKD.includes(day)&&(!ro||me.value.trim()===ADMIN);bar.hidden=!show;if(!show)return;bar.classList.toggle('on',!ro);bar.classList.toggle('lk',ro);
+function admUI(){if(day!=='money'&&!isLocked()){try{localStorage.removeItem('dl-adm')}catch(x){}}const ro=isLocked();document.body.classList.toggle('ro',ro);document.body.classList.toggle('rk',ro);document.body.classList.toggle('alb',day==='album');
+  const bar=document.getElementById('admbar');if(!bar)return;const show=LOCKD.includes(day)&&!ro;bar.hidden=!show;if(!show)return;bar.classList.toggle('on',!ro);bar.classList.toggle('lk',ro);
   const abio=appBio()&&(()=>{try{return localStorage.getItem('dl-bioapp')==='1'}catch(x){return false}})(),mine=abio||(()=>{try{return (ADM.creds||[]).includes(localStorage.getItem('dl-cred'))}catch(x){return false}})(),bio=mine||(!appBio()&&!!(ADM.creds||[]).length);
   bar.innerHTML=ro?`${me.value.trim()===ADMIN?`<button type="button" class="pri ico" data-adm="open" aria-label="Mở khoá" title="Mở khoá">🔒</button>`:''}`
    :`<span>✏️ Đang mở khoá sửa (${ADMIN}).</span>${!mine?`<button type="button" data-adm="bio" hidden>Dùng vân tay máy này</button>`:''}<button type="button" data-adm="lock">Khoá lại</button>`;
@@ -3251,7 +3251,9 @@ const admBlock=e=>{if(!isLocked())return;const t=e.target;if(!t||!t.closest)retu
   const inLock=t.closest('#money,#info')||(day==='album'&&t.closest('#lbd'));if(!inLock)return;
   if(e.type==='submit'||t.closest('[data-dx],[data-ex],[data-ro],[data-rf],[data-rg],[data-bx],[data-cx],#lbd,form button,form input,form select,.fold>summary')){if(t.closest('[data-fold="mem"]>summary')&&e.type==='click')return;e.preventDefault();e.stopImmediatePropagation();if(me.value.trim()===ADMIN){if(t.matches('input,select')&&e.type==='click')t.blur();admOpen()}else status(`Chỉ ${ADMIN} được sửa.`,'err')}};
 document.addEventListener('click',admBlock,true);document.addEventListener('submit',admBlock,true);
-window.addEventListener('hashchange',()=>setTimeout(admUI,0));document.addEventListener('click',e=>{if(e.target.closest('#tabs button,[role=tab]'))setTimeout(admUI,0)});
+window.addEventListener('hashchange',()=>setTimeout(admUI,0));
+let tapN=0,tapT=0;document.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;if(b.dataset.d!=='money'){tapN=0;return}
+  const n=Date.now();tapN=n-tapT<1500?tapN+1:1;tapT=n;if(tapN>=6){tapN=0;setTimeout(admOpen,50)}},true);document.addEventListener('click',e=>{if(e.target.closest('#tabs button,[role=tab]'))setTimeout(admUI,0)});
 
 document.addEventListener('click',e=>{const h=e.target.closest('[data-tg]');if(!h)return;const k=h.dataset.tg;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);try{localStorage.setItem('dl-open',JSON.stringify([...OPEN]))}catch(x){}
   const c=h.closest('.card');c.classList.toggle('open',OPEN.has(k));h.setAttribute('aria-expanded',OPEN.has(k))});
