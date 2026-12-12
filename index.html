@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261212010823">
+<meta name="build" content="20261212012025">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2876,7 +2876,7 @@ function showGate(msg){
   if(!gate){
     gate=document.createElement('div');
     gate.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(20,40,30,.92);display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit');
-    gate.innerHTML='<form style="background:#fff;border-radius:18px;padding:22px;max-width:340px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h2 style="margin:0 0 6px;font-size:20px;color:#2e602f">Sổ check-in Đà Lạt</h2><p style="margin:0 0 14px;color:#555;font-size:14px">Nhập mã nhóm để xem và check-in cùng cả nhóm.</p><input name="p" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mã nhóm" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1.5px solid #c8d3cc;border-radius:12px"><p class="gm" style="color:#b3261e;font-size:13px;min-height:18px;margin:8px 0 0"></p><button style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:12px;background:#2e602f;color:#fff;font-size:16px;font-weight:600">Vào sổ</button></form>';
+    gate.innerHTML='<form style="background:#fff;border-radius:18px;padding:22px;max-width:340px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h2 style="margin:0 0 6px;font-size:20px;color:#2e602f">Sổ check-in Đà Lạt</h2><p style="margin:0 0 14px;color:#555;font-size:14px">Nhập mã nhóm để xem và check-in cùng cả nhóm.</p><input name="p" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mã nhóm" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1.5px solid #c8d3cc;border-radius:12px"><p class="gm" style="color:#b3261e;font-size:13px;min-height:18px;margin:8px 0 0"></p><button style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:12px;background:#2e602f;color:#fff;font-size:16px;font-weight:600">Đăng nhập</button></form>';
     gate.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var v=this.p.value.trim().toLowerCase();if(!v)return;PASS=v;try{localStorage.setItem('dl-pass',v)}catch(x){}gate.querySelector('.gm').textContent='Đang kiểm tra…';pull()});
     document.body.appendChild(gate);
   }
