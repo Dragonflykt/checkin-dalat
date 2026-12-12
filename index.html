@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261212013850">
+<meta name="build" content="20261212014333">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -66,6 +66,12 @@ html body .hero .in{grid-template-columns:1fr}
 html body .hero .in>div:first-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:16px;row-gap:8px}
 html body .hero .in>div:first-child .tipw{flex-basis:100%}
 html body .hero h1{margin:0;white-space:nowrap;font-size:clamp(28px,8vw,42px);line-height:1.15}
+@media(min-width:720px){html body .hero .in{grid-template-columns:auto minmax(0,1fr);column-gap:24px}
+html body .hero .in>div:first-child{grid-column:1/-1}
+html body .hero .me{grid-column:1;grid-row:2;flex-direction:column;align-items:flex-start;align-self:center}
+html body .hero .stat{grid-column:2;grid-row:2;justify-self:end}
+html body .hero .who{display:grid;grid-template-columns:repeat(2,auto);justify-content:start}
+html body .hero .who .wm,html body .hero .who .wq{grid-column:1/-1;justify-self:start}}
 </style>
 </head>
 <body>
