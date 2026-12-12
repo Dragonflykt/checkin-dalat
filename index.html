@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261212012728">
+<meta name="build" content="20261212013406">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -41,6 +41,28 @@ html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhe
 .pb1{background:#2e602f;color:#fff;font-size:17px;margin-bottom:8px}.pb2{background:none;color:#e2457a;font-size:15px}
 @keyframes pilf{from{opacity:0}}@keyframes pilp{from{transform:scale(.8);opacity:0}}@keyframes pilw{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 body.ro #npc{display:none}
+/* chế độ tối: các khung trước đây tô nền sáng cố định */
+:root[data-theme=dark] .fundc{background:linear-gradient(160deg,#1d2b17,#172417);border-color:#34512b}
+:root[data-theme=dark] .lg.tot{border-top-color:#34512b}
+:root[data-theme=dark] .frf{background:#2a2414;border-color:#5c4b22}:root[data-theme=dark] .frf .tr{border-color:#5c4b22}
+:root[data-theme=dark] #admbar,:root[data-theme=dark] .adbar{background:#1a2419}:root[data-theme=dark] #admbar.on{background:#2a2414;border-color:#5c4b22}
+:root[data-theme=dark] .fsum{background:rgba(255,255,255,.06);color:#9fd07a;border-color:#4d7a3a}:root[data-theme=dark] .fsum.fh{background:none}:root[data-theme=dark] .fsum.fh em{color:#9fd07a}
+:root[data-theme=dark] .adc{background:var(--card);color:var(--ink)}
+:root[data-theme=dark] .fppl b,:root[data-theme=dark] .fppl .ft span{color:#a8d77f}:root[data-theme=dark] .fppl .ft{border-top-color:#4d7a3a}
+:root[data-theme=dark] #admbar button{background:var(--card);color:var(--ink)}
+:root[data-theme=dark] .fdn text[fill="#2e602f"]{fill:#a8d77f}:root[data-theme=dark] .fdn text[fill="#66735c"]{fill:#9cada2}:root[data-theme=dark] .fdn circle[stroke="#e1ecd0"]{stroke:#26361f}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light]) .fundc{background:linear-gradient(160deg,#1d2b17,#172417);border-color:#34512b}
+:root:not([data-theme=light]) .lg.tot{border-top-color:#34512b}
+:root:not([data-theme=light]) .frf{background:#2a2414;border-color:#5c4b22}:root:not([data-theme=light]) .frf .tr{border-color:#5c4b22}
+:root:not([data-theme=light]) #admbar,:root:not([data-theme=light]) .adbar{background:#1a2419}:root:not([data-theme=light]) #admbar.on{background:#2a2414;border-color:#5c4b22}
+:root:not([data-theme=light]) .fsum{background:rgba(255,255,255,.06);color:#9fd07a;border-color:#4d7a3a}:root:not([data-theme=light]) .fsum.fh{background:none}:root:not([data-theme=light]) .fsum.fh em{color:#9fd07a}
+:root:not([data-theme=light]) .adc{background:var(--card);color:var(--ink)}
+:root:not([data-theme=light]) .fppl b,:root:not([data-theme=light]) .fppl .ft span{color:#a8d77f}:root:not([data-theme=light]) .fppl .ft{border-top-color:#4d7a3a}
+:root:not([data-theme=light]) #admbar button{background:var(--card);color:var(--ink)}
+:root:not([data-theme=light]) .fdn text[fill="#2e602f"]{fill:#a8d77f}:root:not([data-theme=light]) .fdn text[fill="#66735c"]{fill:#9cada2}:root:not([data-theme=light]) .fdn circle[stroke="#e1ecd0"]{stroke:#26361f}
+}
+@media(max-width:780px){html body .hero .in{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
