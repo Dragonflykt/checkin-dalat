@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261211172020">
+<meta name="build" content="20261212010823">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Đà Lạt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +33,7 @@ html body .hero h1{font-size:clamp(40px,9vw,64px);line-height:1}html body .dayhe
 .pbx button{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-weight:700;padding:14px;cursor:pointer}
 .pb1{background:#2e602f;color:#fff;font-size:17px;margin-bottom:8px}.pb2{background:none;color:#e2457a;font-size:15px}
 @keyframes pilf{from{opacity:0}}@keyframes pilp{from{transform:scale(.8);opacity:0}}@keyframes pilw{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+body.ro #npc{display:none}
 </style>
 </head>
 <body>
@@ -2819,6 +2820,7 @@ function call(body){
     .then(function(r){return r.json()})
     .then(function(j){if(!j||!j.ok){var e=new Error(j&&j.err||'err');e.code=j&&j.err;throw e}return j});
 }
+window.__setPass=function(pin,np){np=String(np).trim().toLowerCase();return call({op:'setpass',pin:pin,np:np}).then(function(){PASS=np;try{localStorage.setItem('dl-pass',np)}catch(x){}})};
 function colSnap(c){var pre=c+'/',a=[];Object.keys(docs).sort().forEach(function(k){if(k.indexOf(pre)===0){var v=docs[k];a.push({id:k.slice(pre.length),data:function(){return v}})}});return {docs:a,size:a.length,empty:!a.length}}
 function docSnap(p){var v=docs[p];return {id:p.split('/').pop(),exists:v!==undefined,data:function(){return v}}}
 function sig(c){var pre=c+'/',o=[];Object.keys(docs).sort().forEach(function(k){if(k.indexOf(pre)===0)o.push(k,docs[k])});return JSON.stringify(o)}
@@ -2832,7 +2834,7 @@ function pull(){
   return call({op:'all'}).then(function(j){
     if(inflight||seq!==wseq)return;
     docs=j.docs||{};emit();hideGate();if(readyRes){readyRes(true);readyRes=null}
-  }).catch(function(e){if(e.code==='pass'){PASS='';try{localStorage.removeItem('dl-pass')}catch(x){}showGate('Mã nhóm không đúng, nhập lại nhé.')}});
+  }).catch(function(e){if(e.code==='pass'){PASS='';try{localStorage.removeItem('dl-pass')}catch(x){}showGate('Mã nhóm đã đổi hoặc không đúng, nhập mã mới nhé.')}});
 }
 function loop(){clearTimeout(timer);timer=setTimeout(function(){pull().then(loop,loop)},document.hidden?60000:7000)}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){pull();loop()}});
@@ -3306,7 +3308,9 @@ function renderInfo(){$('#info').innerHTML=`<div class="mc"><h3>Vé xe</h3>${tic
   <p class="hint">Dự báo theo ngày lấy ngày 9/12, càng gần ngày đi càng chính xác. Mặt trời mọc khoảng 5:57, lặn khoảng 17:23. Mang áo mưa mỏng. Xem bản mới nhất: <a href="https://thoitiet.vn/lam-dong/da-lat/7-ngay-toi" target="_blank" rel="noopener">thoitiet.vn</a></p></div>
   <div class="mc"><h3>Số điện thoại</h3>${PH.map(x=>telRow(x[0],x[1],x[2])).join('')}${contacts.map(c=>telRow(c.name,c.phone,c.note,c.key)).join('')}
   <form class="mf" id="ctf" style="margin-top:12px"><div class="rw"><input name="n" placeholder="Tên (khách sạn, nhà xe…)" maxlength="40"><input name="p" inputmode="tel" placeholder="Số điện thoại" maxlength="20"><button class="go">Thêm</button></div></form>
-  <p class="hint">Nút "Gọi" có thể không mở được trong một số máy; khi đó nhấn giữ số để chép. Nhớ thêm số khách sạn Adalia và nhà xe.</p></div>`}
+  <p class="hint">Nút "Gọi" có thể không mở được trong một số máy; khi đó nhấn giữ số để chép. Nhớ thêm số khách sạn Adalia và nhà xe.</p></div>
+  <div class="mc" id="npc"><h3>🔑 Đổi mã nhóm</h3><p class="hint">Chỉ Duy thấy mục này. Đổi xong, máy Nhân và Sam sẽ hỏi nhập mã mới một lần. Gõ hoa hay thường đều được.</p>
+  <form class="mf" id="npf" autocomplete="off"><input name="a" placeholder="Mã nhóm mới (ít nhất 4 ký tự)" maxlength="40" autocapitalize="off" spellcheck="false"><input name="b" placeholder="Nhập lại mã mới" maxlength="40" autocapitalize="off" spellcheck="false"><div class="rw"><input name="pin" type="password" inputmode="numeric" placeholder="Mã PIN admin" maxlength="8"><button class="go">Đổi mã</button></div></form></div>`}
 let ALB=[];
 function renderAlb(){const b=$('#albb');if(!b)return;const L=ALB.filter(([id])=>(photos[id]||[]).length);b.innerHTML=L.length?L.map(([id,name,t])=>`<section><h4>${esc(name)}${t?` <small>${esc(t)}</small>`:''}</h4><div class="albg">${photos[id].map((p,i)=>`<button type="button" data-cid="${esc(id)}" data-i="${i}" aria-label="Xem ảnh"><img src="${esc(src(p))}" alt="" loading="lazy"></button>`).join('')}</div></section>`).join(''):'<p class="hint">Chưa có ảnh.</p>'}
 function renderSum(){setTimeout(()=>{if(!$('#albo').hidden)renderAlb()},0);const vis=D.map(d=>({d,items:d.slots.flatMap((s,si)=>s[2].map((o,oi)=>[`${d.id}-${si}-${oi}`,o[0],s[0],s[1]])).filter(([id])=>checks[id])}));
@@ -3350,6 +3354,13 @@ let admMode='';function admAsk(mode){admMode=mode;const o=$('#admo');$('#admp').
   $('#admh').textContent=mode==='set'?`Lần đầu: ${ADMIN} đặt mã PIN 4–8 số. Sau đó có thể bật vân tay trên máy của mình.`:`Nhập mã PIN của ${ADMIN}.`;o.hidden=false;setTimeout(()=>$('#admp').focus(),50)}
 $('#admx').addEventListener('click',()=>{$('#admo').hidden=true});
 $('#admp').addEventListener('input',async()=>{if(admMode==='set'||!ADM.pin)return;const p=$('#admp').value.trim();if(p.length<4)return;if(await sha(p)===ADM.pin&&$('#admp').value.trim()===p){$('#admo').hidden=true;unlock()}});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='npf')return;e.preventDefault();if(isLocked()){status('Mở khoá admin trước đã.','err');return}
+  const a=f.a.value.trim(),b=f.b.value.trim(),pin=f.pin.value.trim();if(!/^\S{4,40}$/.test(a)){status('Mã nhóm mới cần ít nhất 4 ký tự, không có dấu cách.','err');return}
+  if(a.toLowerCase()!==b.toLowerCase()){status('Hai lần nhập mã mới không khớp.','err');return}if(!/^\d{4,8}$/.test(pin)){status('Nhập mã PIN admin (4–8 số).','err');return}
+  if(!confirm(`Đổi mã nhóm thành "${a}"?\nMáy Nhân và Sam sẽ phải nhập mã mới.`))return;const bt=f.querySelector('button');bt.disabled=true;bt.textContent='Đang đổi…';
+  try{await window.__setPass(pin,a);f.reset();status(`Đã đổi mã nhóm thành "${a}". Nhắn Nhân và Sam mã mới nhé.`,'ok')}
+  catch(x){status(x.code==='pin'?'Sai mã PIN admin.':x.code==='nopin'?'Chưa đặt mã PIN admin.':x.code==='op'||x.code==='path'?'Máy chủ chưa cập nhật tính năng này.':'Chưa đổi được, thử lại nhé.','err')}
+  finally{bt.disabled=false;bt.textContent='Đổi mã'}});
 $('#admf').addEventListener('submit',async e=>{e.preventDefault();const p=$('#admp').value.trim();if(!/^\d{4,8}$/.test(p)){status('Mã PIN gồm 4–8 chữ số.','err');return}
   if(admMode==='set'){if(p!==$('#admp2').value.trim()){status('Hai lần nhập không khớp.','err');return}
     try{const h=await sha(p);await db.doc('settings/admin').set({...ADM,pin:h,by:ADMIN,at:new Date().toISOString()});ADM={...ADM,pin:h};$('#admo').hidden=true;unlock()}catch(x){status('Chưa lưu được mã PIN.','err')}return}
